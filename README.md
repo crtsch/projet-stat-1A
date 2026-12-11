@@ -19,3 +19,8 @@ Les données ne concernant que la France ont été ajoutées au Github sous la f
 ### Description des variables sans doublons
 
 le fichier descriptions variables.xlsx contient pour chaque variable, son id et sa description (sans doublons). Cela nous permettra de mieux comprendre le jeu de données !
+
+
+### Test import
+
+Test import S3 validé sur Onyxia (Romain)
