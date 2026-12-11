@@ -1,6 +1,3 @@
-[https://docs.google.com/spreadsheets/d/1lo40ekEJy5BHazCqeMQixdDIi7LBffIlPt0gXnlVXjw/edit?usp=sharing](https://docs.google.com/spreadsheets/d/1lo40ekEJy5BHazCqeMQixdDIi7LBffIlPt0gXnlVXjw/edit?usp=sharing)
-
-
 # 3 livrables sont à produire. Ils seront évalués par les tuteurs :
 
 ## Le 1er livrable (à déposer le 5 janvier)
