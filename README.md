@@ -11,3 +11,7 @@
 Le fichier `import.R` contient le code de base pour importer la base RDS depuis le stockage S3 du SSPCloud dans RStudio
 
 **À tester :** normalement, l'import depuis mon bucket S3 devrait aussi marcher sur vos instances Onyxia
+
+### Données ne concernant que la France
+
+Les données ne concernant que la France ont été ajoutées au Github sous la forme d'un ficher parquet de 9mb. A voir si c'est trop grand et si on l'efface par la suite. En tout cas, pour l'instant, il peut être téléchargé si vous voulez jouer avec les données.
