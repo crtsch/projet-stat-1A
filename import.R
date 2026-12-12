@@ -5,7 +5,7 @@ library(arrow)
 
 BUCKET <- "cruetsch"
 FICHIER_RDS <- "diffusion/stu_qqq.rds"
-FICHIER_PARQUET <- "diffusion/pisa_fr.parquet"
+FICHIER_PARQUET <- "diffusion/pisa_fr_non_vides.parquet"
 
 
 # BASE RDS
