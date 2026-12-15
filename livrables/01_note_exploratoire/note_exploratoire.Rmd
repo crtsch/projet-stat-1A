@@ -1,0 +1,46 @@
+---
+format:
+  typst:
+    papersize: a4
+    margin:
+      x: 1.5cm
+      y: 2.0cm
+    section-numbering: 1.1.a
+    #mainfont: "Libertinus Serif"
+    fontsize: 11pt
+execute:
+  message: false
+  echo: false
+  warning: false  
+bibliography: bib.bib
+---
+
+```{=typst}
+#import "model.typ": project_template
+
+#show: body => project_template(
+  title: [Le bien-être des élèves à l’école est-il \ associé à leurs performances scolaires ?],
+  subtitle: [Note exploratoire],
+  team: [Groupe 38],
+  authors: ([Rachel AIME], [Romain HERBILLON], [Clovis LAURENDEAU], [Corentin RUETSCH]),
+  tutor: [Nadège JUILLARD],
+  project: [Projet Statistique de 1ère année - Année 2026-2027],
+  body
+)
+```
+
+## Introduction
+
+Du texte [@exemple]
+
+::: {.callout-tip}
+Ce livrable est à rendre pour le **5 janvier**
+:::
+
+## Bibliographie commentée
+
+*2-3 pages*
+
+## Sélection des variables
+
+*1-2 pages*
