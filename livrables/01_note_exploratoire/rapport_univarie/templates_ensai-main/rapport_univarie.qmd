@@ -121,9 +121,36 @@ pisa_parquet <- s3read_using(
 
 ## Score en mathématiques (PV10MATH)
 
-La base France compte `r nrow(pisa_parquet)` élèves, et cette variable ne contient
-aucune valeur manquante (`r sum(is.na(pisa_parquet$PV10MATH))` NA).
+La variable `PV10MATH` correspond à l'une des dix valeurs plausibles mesurant la performance cognitive en mathématiques dans l'enquête PISA 2022. La base France compte `r nrow(pisa_parquet)` élèves et cette variable ne présente aucune valeur manquante (`r sum(is.na(pisa_parquet$PV10MATH))` NA).
 
-- La **moyenne** s'établit à `r round(mean(pisa_parquet$PV10MATH, na.rm = TRUE), 1)` points.
-- L'**écart-type** vaut `r round(sd(pisa_parquet$PV10MATH, na.rm = TRUE), 1)` points,
-  ce qui montre une forte dispersion des niveaux.
+```{r}
+#| echo: false
+#| tbl-cap: "Statistiques descriptives du score en mathématiques (PV10MATH)"
+
+x <- pisa_parquet$PV10MATH
+s <- summary(x)[1:6]
+tab <- t(as.numeric(s))
+colnames(tab) <- c("Min.", "Q1", "Médiane", "Moyenne", "Q3", "Max.")
+
+knitr::kable(tab, digits = 1, booktabs = TRUE)
+```
+
+```{r}
+#| echo: false
+#| fig-cap: "Boîte à moustaches du score en mathématiques (PV10MATH)"
+#| fig-height: 3
+
+boxplot(
+  x,
+  horizontal = TRUE,
+  col = "lightblue",
+  main = "Répartition du score en mathématiques (PV10MATH)",
+  xlab = "Score PISA"
+)
+```
+
+- **Position et symétrie** : la moyenne (`r round(s[4], 1)` points) est très proche de la médiane (`r round(s[3], 1)` points), ce qui traduit une distribution globalement symétrique, légèrement tirée vers le bas par les scores les plus faibles.
+- **Dispersion** : l'écart-type atteint `r round(sd(x, na.rm = TRUE), 1)` points et la moitié centrale des élèves se situe entre `r round(s[2], 1)` et `r round(s[5], 1)` points (écart interquartile de `r round(IQR(x, na.rm = TRUE), 1)` points), témoignant d'une forte hétérogénéité des niveaux.
+- **Valeurs extrêmes** : les scores s'étendent de `r round(s[1], 1)` à `r round(s[6], 1)` points. Les quelques points atypiques visibles au-delà de la moustache supérieure correspondent à des élèves très performants et sont conservés dans l'analyse.
+
+*Champ : élèves de 15 ans scolarisés en France (N = `r nrow(pisa_parquet)`). Source : OCDE, PISA 2022 (traitement de l'auteur, données non pondérées).*
