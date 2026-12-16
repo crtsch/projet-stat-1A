@@ -24,3 +24,5 @@ le fichier descriptions variables.xlsx contient pour chaque variable, son id et 
 ### Test import
 
 Test import S3 validé sur Onyxia (Romain)
+
+Test import et modification readme (Rachel)
