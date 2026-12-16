@@ -119,6 +119,15 @@ pisa_parquet <- s3read_using(
 
 # Performances scolaires
 
+## Note méthodologique : pourquoi dix valeurs plausibles (PV1 à PV10) ?
+
+Dans l'enquête PISA, le test complet étant trop long pour être administré intégralement à chaque élève, chacun ne répond qu'à un sous-ensemble de questions. Le « vrai » score exact d'un élève en mathématiques, en compréhension de l'écrit ou en culture scientifique n'est donc pas observé directement : un modèle statistique estime, pour chaque participant, une distribution de probabilité de son niveau. Afin de préserver la véritable dispersion des résultats à l'échelle de la population sans perte d'information, l'OCDE tire aléatoirement dix valeurs dans cette distribution individuelle — les dix *valeurs plausibles* (`PV1` à `PV10`). Chacune de ces dix variables constitue ainsi un instantané statistiquement fidèle et non biaisé de la répartition des scores en France, sans toutefois pouvoir être interprétée à l'échelle d'un élève pris isolément.
+
+Sur le plan méthodologique, deux approches valides existent. La méthode officielle de l'OCDE consiste à répéter chaque calcul ou modèle séparément sur chacune des dix valeurs plausibles, puis à faire la moyenne des dix résultats obtenus. En revanche, on doit absolument éviter de moyenner les dix colonnes par élève *avant* d'effectuer les calculs : cette opération tasserait artificiellement les scores autour de la moyenne et sous-estimerait la dispersion réelle (écart-type, quartiles, valeurs extrêmes). Par souci de simplicité dans ce travail personnel d'exploration univariée — et parce que les représentations graphiques reposent nécessairement sur une série unique —, je fais ici le choix de travailler sur une seule valeur plausible, statistiquement correcte et non biaisée : la dixième (`PV10MATH`, `PV10READ` et `PV10SCIE`). Je pourrai ensuite discuter avec mes collègues de l'opportunité de généraliser ces calculs aux dix valeurs plausibles lors de nos analyses collectives.
+
+\newpage
+
+
 ## Score en mathématiques (PV10MATH)
 
 La variable `PV10MATH` correspond à l'une des dix valeurs plausibles mesurant la performance cognitive en mathématiques dans l'enquête PISA 2022. La base France compte `r nrow(pisa_parquet)` élèves et cette variable ne présente aucune valeur manquante (`r sum(is.na(pisa_parquet$PV10MATH))` NA).
@@ -137,20 +146,769 @@ knitr::kable(tab, digits = 1, booktabs = TRUE)
 
 ```{r}
 #| echo: false
-#| fig-cap: "Boîte à moustaches du score en mathématiques (PV10MATH)"
-#| fig-height: 3
+#| fig-cap: "Distribution du score en mathématiques (PV10MATH) : histogramme (trait rouge : moyenne) et boîte à moustaches"
+#| fig-width: 8
+#| fig-height: 3.3
+
+x <- pisa_parquet$PV10MATH
+
+par(mfrow = c(1, 2))
+
+hist(
+  x,
+  breaks = 30,
+  col = "lightblue",
+  main = "Histogramme",
+  xlab = "Score PISA",
+  ylab = "Effectif"
+)
+abline(v = mean(x, na.rm = TRUE), col = "red", lty = 2, lwd = 2)
 
 boxplot(
   x,
   horizontal = TRUE,
   col = "lightblue",
-  main = "Répartition du score en mathématiques (PV10MATH)",
+  main = "Boîte à moustaches",
   xlab = "Score PISA"
 )
+
+par(mfrow = c(1, 1))
 ```
+
 
 - **Position et symétrie** : la moyenne (`r round(s[4], 1)` points) est très proche de la médiane (`r round(s[3], 1)` points), ce qui traduit une distribution globalement symétrique, légèrement tirée vers le bas par les scores les plus faibles.
 - **Dispersion** : l'écart-type atteint `r round(sd(x, na.rm = TRUE), 1)` points et la moitié centrale des élèves se situe entre `r round(s[2], 1)` et `r round(s[5], 1)` points (écart interquartile de `r round(IQR(x, na.rm = TRUE), 1)` points), témoignant d'une forte hétérogénéité des niveaux.
 - **Valeurs extrêmes** : les scores s'étendent de `r round(s[1], 1)` à `r round(s[6], 1)` points. Les quelques points atypiques visibles au-delà de la moustache supérieure correspondent à des élèves très performants et sont conservés dans l'analyse.
 
 *Champ : élèves de 15 ans scolarisés en France (N = `r nrow(pisa_parquet)`). Source : OCDE, PISA 2022 (traitement de l'auteur, données non pondérées).*
+
+\newpage
+
+## Score en compréhension de l'écrit (PV10READ)
+
+La variable `PV10READ` correspond à l'une des dix valeurs plausibles mesurant la performance en compréhension de l'écrit dans l'enquête PISA 2022. La base France compte `r nrow(pisa_parquet)` élèves et cette variable ne présente aucune valeur manquante (`r sum(is.na(pisa_parquet$PV10READ))` NA).
+
+```{r}
+#| echo: false
+#| tbl-cap: "Statistiques descriptives du score en compréhension de l'écrit (PV10READ)"
+
+x <- pisa_parquet$PV10READ
+s <- summary(x)[1:6]
+tab <- t(as.numeric(s))
+colnames(tab) <- c("Min.", "Q1", "Médiane", "Moyenne", "Q3", "Max.")
+
+knitr::kable(tab, digits = 1, booktabs = TRUE)
+```
+
+```{r}
+#| echo: false
+#| fig-cap: "Distribution du score en compréhension de l'écrit (PV10READ) : histogramme (trait rouge : moyenne) et boîte à moustaches"
+#| fig-width: 8
+#| fig-height: 3.3
+
+x <- pisa_parquet$PV10READ
+
+par(mfrow = c(1, 2))
+
+hist(
+  x,
+  breaks = 30,
+  col = "lightblue",
+  main = "Histogramme",
+  xlab = "Score PISA",
+  ylab = "Effectif"
+)
+abline(v = mean(x, na.rm = TRUE), col = "red", lty = 2, lwd = 2)
+
+boxplot(
+  x,
+  horizontal = TRUE,
+  col = "lightblue",
+  main = "Boîte à moustaches",
+  xlab = "Score PISA"
+)
+
+par(mfrow = c(1, 1))
+```
+
+
+- **Position et symétrie** : la moyenne s'établit à `r round(s[4], 1)` points pour une médiane de `r round(s[3], 1)` points, ce qui traduit une distribution globalement symétrique, légèrement tirée vers la gauche par les scores les plus faibles.
+- **Dispersion** : l'écart-type atteint `r round(sd(x, na.rm = TRUE), 1)` points et la moitié centrale des élèves se situe entre `r round(s[2], 1)` et `r round(s[5], 1)` points (écart interquartile de `r round(IQR(x, na.rm = TRUE), 1)` points).
+- **Valeurs extrêmes** : les scores s'étendent de `r round(s[1], 1)` à `r round(s[6], 1)` points. Des points atypiques apparaissent aux deux extrémités de la boîte à moustaches, traduisant à la fois la présence d'élèves en très grande difficulté de lecture et d'élèves très performants ; tous sont conservés dans l'analyse.
+
+*Champ : élèves de 15 ans scolarisés en France (N = `r nrow(pisa_parquet)`). Source : OCDE, PISA 2022 (traitement de l'auteur, données non pondérées).*
+
+\newpage
+
+## Score en culture scientifique (PV10SCIE)
+
+La variable `PV10SCIE` correspond à l'une des dix valeurs plausibles mesurant la performance en culture scientifique dans l'enquête PISA 2022. La base France compte `r nrow(pisa_parquet)` élèves et cette variable ne présente aucune valeur manquante (`r sum(is.na(pisa_parquet$PV10SCIE))` NA).
+
+```{r}
+#| echo: false
+#| tbl-cap: "Statistiques descriptives du score en culture scientifique (PV10SCIE)"
+
+x <- pisa_parquet$PV10SCIE
+s <- summary(x)[1:6]
+tab <- t(as.numeric(s))
+colnames(tab) <- c("Min.", "Q1", "Médiane", "Moyenne", "Q3", "Max.")
+
+knitr::kable(tab, digits = 1, booktabs = TRUE)
+```
+
+```{r}
+#| echo: false
+#| fig-cap: "Distribution du score en culture scientifique (PV10SCIE) : histogramme (trait rouge : moyenne) et boîte à moustaches"
+#| fig-width: 8
+#| fig-height: 3.3
+
+x <- pisa_parquet$PV10SCIE
+
+par(mfrow = c(1, 2))
+
+hist(
+  x,
+  breaks = 30,
+  col = "lightblue",
+  main = "Histogramme",
+  xlab = "Score PISA",
+  ylab = "Effectif"
+)
+abline(v = mean(x, na.rm = TRUE), col = "red", lty = 2, lwd = 2)
+
+boxplot(
+  x,
+  horizontal = TRUE,
+  col = "lightblue",
+  main = "Boîte à moustaches",
+  xlab = "Score PISA"
+)
+
+par(mfrow = c(1, 1))
+```
+
+
+- **Position et symétrie** : la moyenne s'établit à `r round(s[4], 1)` points pour une médiane de `r round(s[3], 1)` points, ce qui traduit une distribution en cloche légèrement asymétrique à gauche (moyenne inférieure de 5 points à la médiane).
+- **Dispersion** : l'écart-type atteint `r round(sd(x, na.rm = TRUE), 1)` points et la moitié centrale des élèves se situe entre `r round(s[2], 1)` et `r round(s[5], 1)` points (écart interquartile de `r round(IQR(x, na.rm = TRUE), 1)` points).
+- **Valeurs extrêmes** : les scores s'étendent de `r round(s[1], 1)` à `r round(s[6], 1)` points. Des valeurs atypiques sont visibles aux deux extrémités du boxplot, autour de 110 points à gauche et au-delà de 800 points à droite, et sont conservées dans l'analyse.
+
+
+*Champ : élèves de 15 ans scolarisés en France (N = `r nrow(pisa_parquet)`). Source : OCDE, PISA 2022 (traitement de l'auteur, données non pondérées).*
+
+
+\newpage
+
+## Synthèse des performances scolaires
+
+```{r}
+#| echo: false
+#| tbl-cap: "Synthèse comparative des trois scores de performance PISA 2022 (France)"
+
+perf <- list(
+  "Mathématiques (PV10MATH)" = pisa_parquet$PV10MATH,
+  "Compréhension de l'écrit (PV10READ)" = pisa_parquet$PV10READ,
+  "Culture scientifique (PV10SCIE)" = pisa_parquet$PV10SCIE
+)
+
+tab_synth <- do.call(rbind, lapply(perf, function(x) {
+  c(
+    "Min." = min(x),
+    "Q1" = unname(quantile(x, 0.25)),
+    "Médiane" = median(x),
+    "Moyenne" = mean(x),
+    "Q3" = unname(quantile(x, 0.75)),
+    "Max." = max(x),
+    "Écart-type" = sd(x),
+    "IQR" = IQR(x)
+  )
+}))
+
+knitr::kable(tab_synth, digits = 1, booktabs = TRUE)
+```
+
+À première vue, les trois disciplines présentent des profils très proches : aucune valeur manquante, une distribution unimodale en cloche et une moyenne systématiquement légèrement inférieure à la médiane (entre $-2,5$ et $-5,0$ points), reflet d'une légère asymétrie vers les plus faibles scores.
+
+La mise en regard des indicateurs fait néanmoins ressortir deux nuances importantes. D'une part, la culture scientifique affiche un niveau central supérieur d'environ 13 à 15 points à ceux des mathématiques et de la compréhension de l'écrit. D'autre part, à médiane strictement identique (470,1 points), la dispersion est sensiblement plus forte en compréhension de l'écrit (écart-type de 109,4 points et étendue dépassant 700 points) et en sciences (105,3 points) qu'en mathématiques (94,0 points), avec des valeurs atypiques visibles jusque dans les très faibles scores autour de 105–108 points.
+
+Sur le plan méthodologique, l'absence de valeurs manquantes, d'effet plafond ou de multimodalité fait de ces trois scores des variables expliquées particulièrement propres pour les analyses bivariées et la modélisation à venir. Le lien avec le bien-être méritera ainsi d'être vérifié sur plusieurs disciplines afin de voir si cette plus forte hétérogénéité en compréhension de l'écrit s'accompagne d'une sensibilité différente au vécu scolaire.
+
+\newpage
+
+# Bien-être et vécu scolaire
+
+Après l'étude des performances cognitives, ce chapitre s'intéresse aux variables mesurant le vécu et le ressenti des élèves au sein de leur établissement. Contrairement aux scores disciplinaires, ces indicateurs reposent dans PISA 2022 sur des **indices synthétiques WLE** (*Weighted Likelihood Estimate*) construits par l'OCDE à partir de séries de questions du questionnaire élève.
+
+## Sentiment d'appartenance à l'établissement (BELONG)
+
+### Construction et lecture de l'indice
+
+La variable `BELONG` mesure le sentiment d'appartenance et d'intégration sociale de l'élève dans son établissement. Elle est construite par l'OCDE à partir de **six affirmations** du bloc `ST034`, évaluées sur une échelle à quatre modalités (**1 = Tout à fait d'accord**, **2 = D'accord**, **3 = Pas d'accord**, **4 = Pas du tout d'accord**) :
+
+- **Trois items positifs (+)** : *Je me fais facilement des amis à l'école* (`ST034Q02TA`), *Je me sens à ma place à l'école* (`ST034Q03TA`) et *Les autres élèves semblent m'apprécier* (`ST034Q05TA`).
+- **Trois items négatifs (-)**, inversés lors du calcul : *Je me sens à l'écart (exclu) à l'école* (`ST034Q01TA`), *Je me sens mal à l'aise et pas à ma place dans mon établissement* (`ST034Q04TA`) et *Je me sens seul(e) à l'école* (`ST034Q06TA`).
+
+Plutôt que d'additionner simplement ces réponses, l'OCDE applique un modèle de théorie de réponse à l'item (estimation WLE) qui pondère chaque profil de réponse et permet d'attribuer un score continu même lorsqu'un élève n'a pas reçu l'intégralité des six questions (tirage partiel dans le questionnaire 2022). L'indice est calibré sur une **échelle relative** centrée autour de **0** (moyenne de référence des pays de l'OCDE) avec un écart-type proche de **1**. La valeur **0 ne correspond donc pas à un avis « neutre »**, mais au profil moyen de l'OCDE, déjà globalement favorable : un score positif indique un sentiment d'appartenance supérieur à la moyenne OCDE, et un score négatif un sentiment plus faible.
+
+Pour illustrer concrètement cette correspondance, le tableau ci-dessous présente cinq élèves réels de la base France choisis au plus près des repères $-2$, $-1$, $0$, $+1$ et $+2,5$.
+
+```{r}
+#| echo: false
+#| tbl-cap: "Exemples de réponses individuelles aux items ST034 pour cinq niveaux de l'indice BELONG"
+
+cols <- c("BELONG", "ST034Q01TA", "ST034Q02TA", "ST034Q03TA",
+          "ST034Q04TA", "ST034Q05TA", "ST034Q06TA")
+cibles <- c(-2, -1, 0, 1, 2.5)
+idx <- sapply(cibles, function(v) which.min(abs(pisa_parquet$BELONG - v)))
+
+exemples <- as.data.frame(pisa_parquet[idx, cols])
+exemples$BELONG <- round(exemples$BELONG, 2)
+colnames(exemples) <- c("BELONG", "Q01 (-)", "Q02 (+)", "Q03 (+)",
+                        "Q04 (-)", "Q05 (+)", "Q06 (-)")
+
+knitr::kable(exemples, row.names = FALSE, booktabs = TRUE, align = "c")
+```
+
+*Lecture : 1 = Tout à fait d'accord ; 2 = D'accord ; 3 = Pas d'accord ; 4 = Pas du tout d'accord ; `NA` = item non renseigné ou non soumis. Plus `BELONG` est élevé, plus les réponses tendent vers 1 sur les items positifs (+) et vers 4 sur les items négatifs (-).*
+
+\newpage
+
+### Analyse univariée de la distribution
+
+Sur les `r nrow(pisa_parquet)` élèves de la base France, la variable `BELONG` compte `r sum(is.na(pisa_parquet$BELONG))` valeurs manquantes, soit `r round(mean(is.na(pisa_parquet$BELONG)) * 100, 1)` % de non-réponses (`r sum(!is.na(pisa_parquet$BELONG))` observations exploitables).
+
+```{r}
+#| echo: false
+#| tbl-cap: "Statistiques descriptives du sentiment d'appartenance à l'établissement (BELONG)"
+
+x <- pisa_parquet$BELONG
+s <- summary(x)[1:6]
+tab <- t(as.numeric(s))
+colnames(tab) <- c("Min.", "Q1", "Médiane", "Moyenne", "Q3", "Max.")
+
+knitr::kable(tab, digits = 2, booktabs = TRUE)
+```
+
+```{r}
+#| echo: false
+#| fig-cap: "Distribution du sentiment d'appartenance (BELONG) : histogramme (trait rouge : référence OCDE = 0) et boîte à moustaches"
+#| fig-width: 8
+#| fig-height: 3.3
+
+par(mfrow = c(1, 2))
+
+hist(
+  x,
+  breaks = 30,
+  col = "lightblue",
+  main = "Histogramme",
+  xlab = "Indice WLE (BELONG)",
+  ylab = "Effectif"
+)
+abline(v = 0, col = "red", lty = 2, lwd = 2)
+
+boxplot(
+  x,
+  horizontal = TRUE,
+  col = "lightblue",
+  main = "Boîte à moustaches",
+  xlab = "Indice WLE (BELONG)"
+)
+
+par(mfrow = c(1, 1))
+```
+
+- **Position et symétrie** : la moyenne (`r round(s[4], 2)`) est très proche de la référence OCDE (0), mais la médiane descend à `r round(s[3], 2)` et `r round(mean(x < 0, na.rm = TRUE) * 100, 1)` % des répondants se situent en dessous de 0. L'histogramme révèle une légère asymétrie à droite, entretenue par un pic d'élèves au sommet de l'échelle (effet plafond).
+- **Dispersion** : l'écart-type vaut `r round(sd(x, na.rm = TRUE), 2)` (légèrement inférieur à la référence OCDE de 1) et la moitié centrale des élèves se concentre entre `r round(s[2], 2)` et `r round(s[5], 2)` (écart interquartile de `r round(IQR(x, na.rm = TRUE), 2)`).
+- **Valeurs extrêmes** : les scores s'étendent de `r round(s[1], 2)` à `r round(s[6], 2)`, avec des points atypiques aux deux extrémités du boxplot. Les barres détachées entre $+2,2$ et $+2,6$ correspondent aux élèves ayant répondu de manière maximale sur tous les items, tandis que les valeurs inférieures à $-2,2$ signalent une minorité d'élèves en fort isolement scolaire ; toutes ces observations sont conservées pour la suite de l'analyse.
+
+*Champ : élèves de 15 ans scolarisés en France ayant répondu à l'indice (`r sum(!is.na(pisa_parquet$BELONG))` répondants sur `r nrow(pisa_parquet)`, soit `r round(mean(is.na(pisa_parquet$BELONG)) * 100, 1)` % de NA). Source : OCDE, PISA 2022 (traitement de l'auteur, données non pondérées).*
+
+
+\newpage
+
+## Exposition au harcèlement scolaire (BULLIED)
+
+### Construction et lecture de l'indice
+
+La variable `BULLIED` mesure l'exposition de l'élève au harcèlement et aux brimades entre pairs au cours des douze derniers mois. Elle est construite par l'OCDE (estimation WLE) à partir de **neuf items** du bloc `ST038`, évalués sur une échelle de fréquence à quatre modalités (**1 = Jamais ou presque jamais**, **2 = Quelques fois par an**, **3 = Quelques fois par mois**, **4 = Une fois par semaine ou plus**) :
+
+- **Atteintes verbales et relationnelles** : mise à l'écart volontaire (`ST038Q03NA`), moqueries (`ST038Q04NA`) et rumeurs malveillantes (`ST038Q08NA`).
+- **Atteintes physiques, matérielles et insécurité** : menaces (`ST038Q05NA`), vol ou destruction d'affaires (`ST038Q06NA`), coups ou bousculades (`ST038Q07NA`), bagarre dans l'établissement (`ST038Q09JA`), absence de l'école par peur pour sa sécurité (`ST038Q10JA`) et racket (`ST038Q11JA`).
+
+Comme les autres indices WLE, `BULLIED` est centré autour de **0** (moyenne de référence OCDE) avec un écart-type proche de **1** : plus le score est élevé, plus l'exposition déclarée est forte. Comme l'illustrent les cinq profils réels ci-dessous, le fait d'obtenir un score supérieur au minimum (voire proche de 0) peut résulter de quelques moqueries isolées dans l'année : l'indice synthétique agrège ainsi des frictions ponctuelles et des situations de harcèlement répété.
+
+```{r}
+#| echo: false
+#| tbl-cap: "Exemples de réponses individuelles aux items ST038 pour cinq niveaux de l'indice BULLIED"
+
+cols <- c("BULLIED", "ST038Q03NA", "ST038Q04NA", "ST038Q05NA", "ST038Q06NA",
+          "ST038Q07NA", "ST038Q08NA", "ST038Q09JA", "ST038Q10JA", "ST038Q11JA")
+cibles <- c(min(pisa_parquet$BULLIED, na.rm = TRUE), -0.5, 0, 1, 2.5)
+idx <- sapply(cibles, function(v) which.min(abs(pisa_parquet$BULLIED - v)))
+
+exemples <- as.data.frame(pisa_parquet[idx, cols])
+exemples$BULLIED <- round(exemples$BULLIED, 2)
+colnames(exemples) <- c("BULLIED", "Q03", "Q04", "Q05", "Q06",
+                        "Q07", "Q08", "Q09", "Q10", "Q11")
+
+knitr::kable(exemples, row.names = FALSE, booktabs = TRUE, align = "c")
+```
+
+*Lecture : 1 = Jamais ou presque jamais ; 2 = Quelques fois par an ; 3 = Quelques fois par mois ; 4 = Une fois par semaine ou plus ; `NA` = item non renseigné. Q03 : mise à l'écart ; Q04 : moqueries ; Q05 : menaces ; Q06 : affaires volées/détruites ; Q07 : coups ; Q08 : rumeurs ; Q09 : bagarre ; Q10 : absence par peur ; Q11 : racket.*
+
+\newpage
+
+### Analyse univariée de la distribution
+
+Sur les `r nrow(pisa_parquet)` élèves de la base France, la variable `BULLIED` compte `r sum(is.na(pisa_parquet$BULLIED))` valeurs manquantes, soit `r round(mean(is.na(pisa_parquet$BULLIED)) * 100, 1)` % de non-réponses (`r sum(!is.na(pisa_parquet$BULLIED))` observations exploitables).
+
+```{r}
+#| echo: false
+#| tbl-cap: "Statistiques descriptives de l'exposition au harcèlement scolaire (BULLIED)"
+
+x <- pisa_parquet$BULLIED
+s <- summary(x)[1:6]
+tab <- t(as.numeric(s))
+colnames(tab) <- c("Min.", "Q1", "Médiane", "Moyenne", "Q3", "Max.")
+
+knitr::kable(tab, digits = 2, booktabs = TRUE)
+```
+
+```{r}
+#| echo: false
+#| fig-cap: "Distribution de l'indice BULLIED : histogramme (trait rouge : référence OCDE = 0) et boîte à moustaches"
+#| fig-width: 8
+#| fig-height: 3.3
+
+par(mfrow = c(1, 2))
+
+hist(
+  x,
+  breaks = 30,
+  col = "lightblue",
+  main = "Histogramme",
+  xlab = "Indice WLE (BULLIED)",
+  ylab = "Effectif"
+)
+abline(v = 0, col = "red", lty = 2, lwd = 2)
+
+boxplot(
+  x,
+  horizontal = TRUE,
+  col = "lightblue",
+  main = "Boîte à moustaches",
+  xlab = "Indice WLE (BULLIED)"
+)
+
+par(mfrow = c(1, 1))
+```
+
+- **Position et effet plancher** : la moyenne (`r round(s[4], 2)`) et la médiane (`r round(s[3], 2)`) se situent légèrement en dessous de la référence OCDE de 0 (`r round(mean(x > 0, na.rm = TRUE) * 100, 1)` % des répondants dépassent 0). La distribution est fortement asymétrique à droite et marquée par un **effet plancher massif** : `r round(mean(x == min(x, na.rm = TRUE), na.rm = TRUE) * 100, 1)` % des répondants se concentrent exactement à la valeur minimale (`r round(s[1], 2)`), correspondant à l'absence totale d'incident déclaré.
+- **Dispersion** : l'écart-type atteint `r round(sd(x, na.rm = TRUE), 2)` et l'écart interquartile s'établit à `r round(IQR(x, na.rm = TRUE), 2)`. En raison de l'effet plancher, le premier quartile ($Q_1 = `r round(s[2], 2)`$) se confond avec le minimum : la boîte à moustaches ne présente donc aucune moustache à gauche.
+- **Valeurs extrêmes** : les scores s'étendent jusqu'à `r round(s[6], 2)`, avec quelques points atypiques au-delà de $+3,3$. Ces observations correspondent à des élèves cumulant des faits graves et hebdomadaires et doivent impérativement être conservées pour l'étude du lien avec les performances.
+
+*Champ : élèves de 15 ans scolarisés en France ayant répondu à l'indice (`r sum(!is.na(pisa_parquet$BULLIED))` répondants sur `r nrow(pisa_parquet)`, soit `r round(mean(is.na(pisa_parquet$BULLIED)) * 100, 1)` % de NA). Source : OCDE, PISA 2022 (traitement de l'auteur, données non pondérées).*
+
+\newpage
+
+### Complément descriptif : fréquence maximale et nature des actes
+
+En raison de la forme semi-continue de `BULLIED`, l'indice seul ne permet pas de distinguer les moqueries isolées du harcèlement répété. L'analyse directe des neuf items `ST038` éclaire cette distinction.
+
+```{r}
+#| echo: false
+#| tbl-cap: "Répartition des élèves selon la fréquence maximale déclarée sur les neuf items ST038"
+
+items <- c("ST038Q03NA", "ST038Q04NA", "ST038Q05NA", "ST038Q06NA",
+           "ST038Q07NA", "ST038Q08NA", "ST038Q09JA", "ST038Q10JA", "ST038Q11JA")
+
+max_acte <- apply(pisa_parquet[items], 1, function(r) {
+  if (all(is.na(r))) NA else max(r, na.rm = TRUE)
+})
+
+eff <- as.numeric(table(max_acte))
+pct <- round(as.numeric(prop.table(table(max_acte))) * 100, 1)
+
+tab_freq <- data.frame(
+  "Fréquence maximale déclarée" = c(
+    "1 - Jamais ou presque jamais",
+    "2 - Quelques fois par an",
+    "3 - Quelques fois par mois",
+    "4 - Une fois par semaine ou plus"
+  ),
+  "Effectif" = eff,
+  "Part (%)" = pct,
+  check.names = FALSE
+)
+
+knitr::kable(tab_freq, booktabs = TRUE, align = c("l", "r", "r"))
+```
+
+```{r}
+#| echo: false
+#| tbl-cap: "Part d'élèves exposés de façon répétée (au moins quelques fois par mois) selon le type d'acte"
+
+libelles <- c(
+  "Mise à l'écart volontaire (Q03)",
+  "Moqueries (Q04)",
+  "Menaces (Q05)",
+  "Vol ou destruction d'affaires (Q06)",
+  "Coups ou bousculades (Q07)",
+  "Rumeurs malveillantes (Q08)",
+  "Bagarre dans l'établissement (Q09)",
+  "Absence par peur pour sa sécurité (Q10)",
+  "Racket / argent donné sous la menace (Q11)"
+)
+
+pct_rep <- round(sapply(pisa_parquet[items], function(v) mean(v >= 3, na.rm = TRUE) * 100), 1)
+tab_actes <- data.frame(
+  "Type d'acte subi (12 derniers mois)" = libelles,
+  "Exposition répétée (%)" = as.numeric(pct_rep),
+  check.names = FALSE
+)
+tab_actes <- tab_actes[order(-tab_actes[["Exposition répétée (%)"]]), ]
+
+knitr::kable(tab_actes, row.names = FALSE, booktabs = TRUE, align = c("l", "r"))
+```
+
+Ces deux tableaux nuancent nettement la lecture brute de l'indice : **`r round(mean(max_acte <= 2, na.rm = TRUE) * 100, 1)` %** des répondants n'ont subi aucun incident ou seulement des faits ponctuels dans l'année, tandis que **`r round(mean(max_acte >= 3, na.rm = TRUE) * 100, 1)` %** déclarent au moins un acte répété (au moins quelques fois par mois), principalement d'ordre verbal ou relationnel (moqueries, mise à l'écart, rumeurs). Fait notable pour la problématique scolaire, `r round(mean(pisa_parquet$ST038Q10JA >= 3, na.rm = TRUE) * 100, 1)` % des élèves rapportent des absences répétées par crainte pour leur sécurité. Pour les analyses bivariées ultérieures, il sera donc pertinent de tester un découpage en trois classes (*jamais exposé* / *occasionnel* / *harcèlement répété*) en complément de l'indice continu `BULLIED`, afin d'identifier d'éventuels effets de seuil sur les scores PISA.
+
+*Champ : élèves de 15 ans scolarisés en France ayant répondu à au moins un item du bloc `ST038` (`r sum(!is.na(max_acte))` répondants). Source : OCDE, PISA 2022 (traitement de l'auteur, données non pondérées).*
+
+
+\newpage
+
+## Sentiment de sécurité à l'école et sur le trajet (FEELSAFE)
+
+### Construction et lecture de l'indice
+
+La variable `FEELSAFE` mesure le sentiment général de sécurité de l'élève dans son établissement et sur ses trajets quotidiens. Elle est construite par l'OCDE (estimation WLE) à partir de **quatre affirmations** du bloc `ST265`, évaluées sur une échelle à quatre modalités (**1 = Tout à fait d'accord**, **2 = D'accord**, **3 = Pas d'accord**, **4 = Pas du tout d'accord**) :
+
+- **Trajets domicile–établissement** : se sentir en sécurité sur le chemin de l'école (`ST265Q01JA`) et sur le chemin du retour (`ST265Q02JA`).
+- **Espaces internes à l'établissement** : se sentir en sécurité dans les salles de classe (`ST265Q03JA`) et dans les autres lieux de l'école tels que les couloirs, la cantine ou les toilettes (`ST265Q04JA`).
+
+Centré autour de **0** (moyenne de référence OCDE) avec un écart-type proche de **1**, l'indice est orienté positivement : plus la valeur est élevée, plus l'élève se sent en sécurité. Le tableau ci-dessous illustre la correspondance entre l'indice et les réponses réelles de cinq élèves de la base France.
+
+```{r}
+#| echo: false
+#| tbl-cap: "Exemples de réponses individuelles aux items ST265 pour cinq niveaux de l'indice FEELSAFE"
+
+items_safe <- c("ST265Q01JA", "ST265Q02JA", "ST265Q03JA", "ST265Q04JA")
+x_safe <- pisa_parquet$FEELSAFE
+cibles <- c(min(x_safe, na.rm = TRUE), -2, -1, 0, max(x_safe, na.rm = TRUE))
+idx <- sapply(cibles, function(v) which.min(abs(x_safe - v)))
+
+exemples <- as.data.frame(pisa_parquet[idx, c("FEELSAFE", items_safe)])
+exemples$FEELSAFE <- round(exemples$FEELSAFE, 2)
+colnames(exemples) <- c("FEELSAFE", "Aller (Q01)", "Retour (Q02)",
+                        "Classe (Q03)", "Autres lieux (Q04)")
+
+knitr::kable(exemples, row.names = FALSE, booktabs = TRUE, align = "c")
+```
+
+*Lecture : 1 = Tout à fait d'accord ; 2 = D'accord ; 3 = Pas d'accord ; 4 = Pas du tout d'accord ; `NA` = item non renseigné. Répondre « Tout à fait d'accord » (1) aux quatre lieux place l'élève au plafond de l'indice (`r round(max(x_safe, na.rm = TRUE), 2)`), tandis que répondre « Pas du tout d'accord » (4) partout correspond au minimum (`r round(min(x_safe, na.rm = TRUE), 2)`).*
+
+\newpage
+
+### Analyse univariée de la distribution
+
+Sur les `r nrow(pisa_parquet)` élèves de la base France, la variable `FEELSAFE` compte `r sum(is.na(pisa_parquet$FEELSAFE))` valeurs manquantes, soit `r round(mean(is.na(pisa_parquet$FEELSAFE)) * 100, 1)` % de non-réponses (`r sum(!is.na(pisa_parquet$FEELSAFE))` observations exploitables).
+
+```{r}
+#| echo: false
+#| tbl-cap: "Statistiques descriptives du sentiment de sécurité (FEELSAFE)"
+
+x <- pisa_parquet$FEELSAFE
+s <- summary(x)[1:6]
+tab <- t(as.numeric(s))
+colnames(tab) <- c("Min.", "Q1", "Médiane", "Moyenne", "Q3", "Max.")
+
+knitr::kable(tab, digits = 2, booktabs = TRUE)
+```
+
+```{r}
+#| echo: false
+#| fig-cap: "Distribution de l'indice FEELSAFE : histogramme (trait rouge : référence OCDE = 0) et boîte à moustaches"
+#| fig-width: 8
+#| fig-height: 3.3
+
+par(mfrow = c(1, 2))
+
+hist(
+  x,
+  breaks = 30,
+  col = "lightblue",
+  main = "Histogramme",
+  xlab = "Indice WLE (FEELSAFE)",
+  ylab = "Effectif"
+)
+abline(v = 0, col = "red", lty = 2, lwd = 2)
+
+boxplot(
+  x,
+  horizontal = TRUE,
+  col = "lightblue",
+  main = "Boîte à moustaches",
+  xlab = "Indice WLE (FEELSAFE)"
+)
+
+par(mfrow = c(1, 1))
+```
+
+- **Position et structure bimodale** : la moyenne s'établit à `r round(s[4], 2)` et la médiane à `r round(s[3], 2)`, soit à proximité immédiate de la référence OCDE de 0 (`r round(mean(x < 0, na.rm = TRUE) * 100, 1)` % des répondants obtiennent un score strictement négatif). L'histogramme met en évidence une **distribution fortement bimodale** dominée par deux pics : un effet plafond au maximum (`r round(s[6], 2)`, regroupant `r round(mean(x == max(x, na.rm = TRUE), na.rm = TRUE) * 100, 1)` % des répondants ayant coché « Tout à fait d'accord » partout) et un second pic massif autour de $-0,7$ (réponses « D'accord » homogènes). À elles seules, les deux valeurs les plus fréquentes concentrent `r round(sum(sort(table(x), decreasing = TRUE)[1:2]) / sum(!is.na(x)) * 100, 1)` % de l'effectif.
+- **Dispersion et effet plafond** : l'écart-type vaut `r round(sd(x, na.rm = TRUE), 2)` et l'écart interquartile atteint `r round(IQR(x, na.rm = TRUE), 2)`. Symétriquement à ce qui a été observé pour `BULLIED`, le troisième quartile ($Q_3 = `r round(s[5], 2)`$) se confond ici avec le maximum, d'où l'**absence de moustache à droite** sur la boîte à moustaches.
+- **Valeurs extrêmes** : les scores s'étendent de `r round(s[1], 2)` à `r round(s[6], 2)` sans qu'aucun point atypique ne ressorte sur le boxplot (la largeur de l'intervalle interquartile repoussant le seuil de détection sous le minimum). Les valeurs les plus basses traduisent néanmoins une minorité d'élèves déclarant une insécurité généralisée, à conserver pour la suite de l'analyse.
+
+*Champ : élèves de 15 ans scolarisés en France ayant répondu à l'indice (`r sum(!is.na(pisa_parquet$FEELSAFE))` répondants sur `r nrow(pisa_parquet)`, soit `r round(mean(is.na(pisa_parquet$FEELSAFE)) * 100, 1)` % de NA). Source : OCDE, PISA 2022 (traitement de l'auteur, données non pondérées).*
+
+\newpage
+
+### Complément descriptif : sentiment d'insécurité selon les lieux
+
+L'analyse détaillée des quatre items `ST265` permet de localiser précisément où s'exprime le sentiment d'insécurité.
+
+```{r}
+#| echo: false
+#| tbl-cap: "Répartition (%) des réponses aux quatre items de sécurité (ST265) selon le lieu"
+
+items_safe <- c("ST265Q01JA", "ST265Q02JA", "ST265Q03JA", "ST265Q04JA")
+lib_safe <- c(
+  "Chemin de l'école - aller (Q01)",
+  "Chemin du retour (Q02)",
+  "Salles de classe (Q03)",
+  "Autres lieux de l'école : couloirs, cantine, toilettes (Q04)"
+)
+
+mat_safe <- t(sapply(pisa_parquet[items_safe], function(v) {
+  p <- as.numeric(prop.table(table(factor(v, levels = 1:4))) * 100)
+  c(p, sum(p[3:4]))
+}))
+
+tab_safe <- data.frame(
+  "Lieu évalué" = lib_safe,
+  "Tout à fait d'accord (1)" = round(mat_safe[, 1], 1),
+  "D'accord (2)" = round(mat_safe[, 2], 1),
+  "Pas d'accord (3)" = round(mat_safe[, 3], 1),
+  "Pas du tout d'accord (4)" = round(mat_safe[, 4], 1),
+  "Total insécurité (3+4)" = round(mat_safe[, 5], 1),
+  check.names = FALSE
+)
+
+knitr::kable(tab_safe, row.names = FALSE, booktabs = TRUE,
+             align = c("l", "r", "r", "r", "r", "r"))
+```
+
+Bien qu'une large majorité d'élèves déclarent se sentir en sécurité dans chacun des quatre contextes (entre 86 % et 94 %), un gradient spatial net se dégage : la part d'élèves ne se sentant pas en sécurité est **plus de deux fois plus élevée sur les trajets** (14,0 % à l'aller et 12,9 % au retour) **que dans les salles de classe** (6,3 %), tandis que les espaces communs de l'établissement occupent une position intermédiaire (9,1 %). Pour les analyses bivariées ultérieures, la nature fortement bimodale et plafonnée de `FEELSAFE` invitera à compléter l'indice continu par un indicateur binaire ou en classes distinguant les élèves exposés à une insécurité sur au moins un lieu.
+
+*Champ : élèves de 15 ans scolarisés en France ayant répondu à chaque item du bloc `ST265` (environ `r sum(!is.na(pisa_parquet$ST265Q01JA))` répondants par item). Source : OCDE, PISA 2022 (traitement de l'auteur, données non pondérées).*
+
+
+### Mise en perspective : sécurité perçue (FEELSAFE) et harcèlement (BULLIED)
+
+```{r}
+#| include: false
+
+items_bul <- c("ST038Q03NA", "ST038Q04NA", "ST038Q05NA", "ST038Q06NA",
+               "ST038Q07NA", "ST038Q08NA", "ST038Q09JA", "ST038Q10JA", "ST038Q11JA")
+harcele_rep <- apply(pisa_parquet[items_bul], 1, function(r) {
+  if (all(is.na(r))) NA else max(r, na.rm = TRUE) >= 3
+})
+
+sec_classe_harc <- round(mean(pisa_parquet$ST265Q03JA[which(harcele_rep)] <= 2, na.rm = TRUE) * 100, 1)
+sec_autres_harc <- round(mean(pisa_parquet$ST265Q04JA[which(harcele_rep)] <= 2, na.rm = TRUE) * 100, 1)
+insec_classe_harc <- round(100 - sec_classe_harc, 1)
+insec_autres_harc <- round(100 - sec_autres_harc, 1)
+```
+
+La confrontation rapide de `FEELSAFE` et `BULLIED` fait apparaître un décalage notable : parmi les élèves exposés de façon répétée à au moins un acte du bloc `ST038` (au moins quelques fois par mois), **`r sec_classe_harc` %** déclarent néanmoins se sentir en sécurité en classe et **`r sec_autres_harc` %** dans les autres espaces de l'établissement. Certes, la part d'insécurité déclarée y est plus de deux fois supérieure à celle de l'ensemble de l'échantillon (`r insec_classe_harc` % en classe et `r insec_autres_harc` % dans les espaces communs), mais plus de quatre élèves concernés sur cinq continuent de se dire en sécurité.
+
+Une première lecture tient à la nature différente des deux mesures : `FEELSAFE` renvoie spontanément à une **sécurité physique et spatiale**, alors que `BULLIED` capte majoritairement des atteintes **verbales et relationnelles** (moqueries, rumeurs, mise à l'écart). Toutefois, l'ampleur de cet écart ouvre une **hypothèse interprétative plus profonde** sur le seuil de tolérance des adolescents. Des comportements qui, dans le monde adulte et notamment en milieu professionnel, seraient clairement reconnus comme inacceptables et constitutifs d'une atteinte à la sécurité psychologique — voire d'un harcèlement — semblent ici en partie **banalisés ou intériorisés** comme une norme ordinaire de la vie scolaire entre pairs. Faute d'avoir toujours acquis les repères permettant de qualifier ces micro-violences relationnelles comme une véritable forme d'insécurité, une large part des élèves concernés peuvent ainsi s'en accommoder en apparence et se déclarer « en sécurité », alors même que ce climat peut peser silencieusement sur leur bien-être.
+
+Sur le plan statistique, ce constat revêt un double intérêt pour la suite du projet. D'une part, il confirme que `FEELSAFE` et `BULLIED` sont complémentaires plutôt que redondantes et doivent être conservées séparément. D'autre part, il invite à la prudence face aux indicateurs auto-déclarés : un sentiment de sécurité élevé ne garantit pas l'absence de souffrance relationnelle, et seul le croisement avec les performances scolaires permettra de tester si ces atteintes « normalisées » par les élèves s'accompagnent malgré tout d'un coût mesurable sur les résultats PISA.
+
+
+\newpage
+
+## Exposition aux situations à risque dans l'établissement (SCHRISK)
+
+### Construction et lecture de l'indice
+
+La variable `SCHRISK` complète les indices `BULLIED` (faits subis personnellement) et `FEELSAFE` (sécurité ressentie) en mesurant les **faits graves observés objectivement dans l'établissement au cours des quatre dernières semaines**. Elle est construite par l'OCDE (estimation WLE) à partir de **cinq questions binaires** du bloc `ST266` (**1 = Oui**, **2 = Non**) :
+
+- `ST266Q01JA` : l'établissement a été vandalisé ;
+- `ST266Q02JA` : témoin d'une bagarre dans l'établissement au cours de laquelle quelqu'un a été blessé ;
+- `ST266Q03JA` : présence de bandes (*gangs*) dans l'établissement ;
+- `ST266Q04JA` : menace entendue d'un élève voulant en blesser un autre ;
+- `ST266Q05JA` : élève vu portant un couteau ou une arme à feu dans l'établissement.
+
+Centré autour de **0** (moyenne de référence OCDE) avec un écart-type proche de **1**, l'indice croît avec le nombre et la gravité des incidents observés. Comme le montre le tableau ci-dessous sur cinq élèves réels de la base France, répondre « Non » (2) aux cinq questions place l'élève exactement au plancher de l'indice, tandis qu'observer ne serait-ce qu'un seul incident le fait immédiatement basculer au-dessus de la référence OCDE.
+
+```{r}
+#| echo: false
+#| tbl-cap: "Exemples de réponses individuelles aux items ST266 pour cinq niveaux de l'indice SCHRISK"
+
+items_risk <- c("ST266Q01JA", "ST266Q02JA", "ST266Q03JA", "ST266Q04JA", "ST266Q05JA")
+x_risk <- pisa_parquet$SCHRISK
+cibles <- seq(min(x_risk, na.rm = TRUE), max(x_risk, na.rm = TRUE), length.out = 5)
+idx <- sapply(cibles, function(v) which.min(abs(x_risk - v)))
+
+exemples <- as.data.frame(pisa_parquet[idx, c("SCHRISK", items_risk)])
+exemples$SCHRISK <- round(exemples$SCHRISK, 2)
+colnames(exemples) <- c("SCHRISK", "Vandalisme (Q01)", "Bagarre (Q02)",
+                        "Bandes (Q03)", "Menace (Q04)", "Arme (Q05)")
+
+knitr::kable(exemples, row.names = FALSE, booktabs = TRUE, align = "c")
+```
+
+*Lecture : 1 = Oui (fait observé au cours des 4 dernières semaines) ; 2 = Non ; `NA` = item non renseigné.*
+
+\newpage
+
+### Analyse univariée de la distribution
+
+Sur les `r nrow(pisa_parquet)` élèves de la base France, la variable `SCHRISK` compte `r sum(is.na(pisa_parquet$SCHRISK))` valeurs manquantes, soit `r round(mean(is.na(pisa_parquet$SCHRISK)) * 100, 1)` % de non-réponses (`r sum(!is.na(pisa_parquet$SCHRISK))` observations exploitables).
+
+```{r}
+#| echo: false
+#| tbl-cap: "Statistiques descriptives de l'exposition aux situations à risque (SCHRISK)"
+
+x <- pisa_parquet$SCHRISK
+s <- summary(x)[1:6]
+tab <- t(as.numeric(s))
+colnames(tab) <- c("Min.", "Q1", "Médiane", "Moyenne", "Q3", "Max.")
+
+knitr::kable(tab, digits = 2, booktabs = TRUE)
+```
+
+```{r}
+#| echo: false
+#| fig-cap: "Distribution de l'indice SCHRISK : histogramme (trait rouge : référence OCDE = 0) et boîte à moustaches"
+#| fig-width: 8
+#| fig-height: 3.3
+
+par(mfrow = c(1, 2))
+
+hist(
+  x,
+  breaks = 30,
+  col = "lightblue",
+  main = "Histogramme",
+  xlab = "Indice WLE (SCHRISK)",
+  ylab = "Effectif"
+)
+abline(v = 0, col = "red", lty = 2, lwd = 2)
+
+boxplot(
+  x,
+  horizontal = TRUE,
+  col = "lightblue",
+  main = "Boîte à moustaches",
+  xlab = "Indice WLE (SCHRISK)"
+)
+
+par(mfrow = c(1, 1))
+```
+
+- **Position et effet plancher massif** : la moyenne (`r round(s[4], 2)`) se situe très près de la référence OCDE de 0, ce qui pourrait laisser croire à une distribution équilibrée. En réalité, l'histogramme révèle un **effet plancher encore plus prononcé que pour `BULLIED`** : `r round(mean(x == min(x, na.rm = TRUE), na.rm = TRUE) * 100, 1)` % des répondants se concentrent exactement à la valeur minimale (`r round(s[1], 2)`), correspondant à l'absence totale d'incident observé sur les quatre dernières semaines.
+- **Dispersion** : l'écart-type vaut `r round(sd(x, na.rm = TRUE), 2)` et l'écart interquartile atteint `r round(IQR(x, na.rm = TRUE), 2)`. Parce que près des deux tiers des élèves se trouvent au minimum, le premier quartile et la médiane se confondent avec la borne inférieure ($\text{Min.} = Q_1 = \text{Médiane} = `r round(s[1], 2)`$), expliquant l'absence de moustache à gauche et le trait de médiane collé au bord gauche de la boîte.
+- **Valeurs extrêmes** : la distribution s'étire fortement vers la droite jusqu'à `r round(s[6], 2)`, avec des points atypiques au-delà de $+2,1$ correspondant aux élèves cumulant plusieurs faits graves en l'espace d'un mois ; toutes ces observations sont conservées pour la suite du projet.
+
+*Champ : élèves de 15 ans scolarisés en France ayant répondu à l'indice (`r sum(!is.na(pisa_parquet$SCHRISK))` répondants sur `r nrow(pisa_parquet)`, soit `r round(mean(is.na(pisa_parquet$SCHRISK)) * 100, 1)` % de NA). Source : OCDE, PISA 2022 (traitement de l'auteur, données non pondérées).*
+
+\newpage
+
+### Complément descriptif : nature et cumul des faits observés
+
+Comme l'indice repose sur cinq questions binaires, le détail par item et le décompte du nombre de faits observés rendent la réalité beaucoup plus lisible que le seul score WLE.
+
+```{r}
+#| echo: false
+#| tbl-cap: "Part d'élèves ayant observé chaque situation à risque au cours des quatre dernières semaines (ST266)"
+
+items_risk <- c("ST266Q01JA", "ST266Q02JA", "ST266Q03JA", "ST266Q04JA", "ST266Q05JA")
+lib_risk <- c(
+  "Établissement vandalisé (Q01)",
+  "Bagarre avec blessé dans l'établissement (Q02)",
+  "Présence de bandes / gangs dans l'établissement (Q03)",
+  "Menace d'un élève voulant en blesser un autre (Q04)",
+  "Élève vu portant un couteau ou une arme à feu (Q05)"
+)
+
+pct_oui <- round(sapply(pisa_parquet[items_risk], function(v) mean(v == 1, na.rm = TRUE) * 100), 1)
+tab_risk_items <- data.frame(
+  "Fait observé (4 dernières semaines)" = lib_risk,
+  "Part d'élèves ayant répondu Oui (%)" = as.numeric(pct_oui),
+  check.names = FALSE
+)
+tab_risk_items <- tab_risk_items[order(-tab_risk_items[["Part d'élèves ayant répondu Oui (%)"]]), ]
+
+knitr::kable(tab_risk_items, row.names = FALSE, booktabs = TRUE, align = c("l", "r"))
+```
+
+```{r}
+#| echo: false
+#| tbl-cap: "Répartition des élèves selon le nombre total de situations à risque observées (sur 5)"
+
+nb_faits <- apply(pisa_parquet[items_risk], 1, function(r) {
+  if (all(is.na(r))) NA else sum(r == 1, na.rm = TRUE)
+})
+
+eff_faits <- as.numeric(table(factor(nb_faits, levels = 0:5)))
+pct_faits <- round(as.numeric(prop.table(table(factor(nb_faits, levels = 0:5)))) * 100, 1)
+
+tab_cumul <- data.frame(
+  "Nombre de faits observés" = c("0 fait", "1 fait", "2 faits", "3 faits", "4 faits", "5 faits"),
+  "Effectif" = eff_faits,
+  "Part (%)" = pct_faits,
+  check.names = FALSE
+)
+
+knitr::kable(tab_cumul, booktabs = TRUE, align = c("l", "r", "r"))
+```
+
+Sur l'ensemble des répondants, **`r round(mean(nb_faits == 0, na.rm = TRUE) * 100, 1)` %** n'ont été témoins d'aucun de ces incidents au cours du dernier mois, tandis que **`r round(mean(nb_faits >= 1, na.rm = TRUE) * 100, 1)` %** en ont observé au moins un — dont **`r round(mean(nb_faits >= 2, na.rm = TRUE) * 100, 1)` %** qui en cumulent deux ou plus. Les faits les plus fréquemment rapportés sont les menaces entre élèves (`r pct_oui["ST266Q04JA"]` %) et les bagarres avec blessé (`r pct_oui["ST266Q02JA"]` %), suivis par le port d'un couteau ou d'une arme (`r pct_oui["ST266Q05JA"]` %), la présence de bandes (`r pct_oui["ST266Q03JA"]` %) et le vandalisme (`r pct_oui["ST266Q01JA"]` %).
+
+*Champ : élèves de 15 ans scolarisés en France ayant répondu à au moins un item du bloc `ST266` (`r sum(!is.na(nb_faits))` répondants). Source : OCDE, PISA 2022 (traitement de l'auteur, données non pondérées).*
+
+\newpage
+
+### Mise en perspective : le paradoxe entre faits graves observés (SCHRISK) et sécurité déclarée (FEELSAFE)
+
+```{r}
+#| echo: false
+#| tbl-cap: "Sentiment de sécurité dans l'établissement selon le nombre de situations à risque observées en quatre semaines"
+
+conds <- list(
+  "Aucun fait observé (0)" = nb_faits == 0,
+  "1 fait observé" = nb_faits == 1,
+  "2 faits ou plus observés" = nb_faits >= 2
+)
+
+tab_cross <- do.call(rbind, lapply(names(conds), function(nom) {
+  idx_c <- which(conds[[nom]])
+  sec_c <- round(mean(pisa_parquet$ST265Q03JA[idx_c] <= 2, na.rm = TRUE) * 100, 1)
+  sec_a <- round(mean(pisa_parquet$ST265Q04JA[idx_c] <= 2, na.rm = TRUE) * 100, 1)
+  data.frame(
+    "Exposition (4 dernières semaines)" = nom,
+    "Effectif" = length(idx_c),
+    "Sécurité classe (%)" = sec_c,
+    "Sécurité autres lieux (%)" = sec_a,
+    check.names = FALSE
+  )
+}))
+
+sec_c_0 <- tab_cross[["Sécurité classe (%)"]][1]
+sec_c_2 <- tab_cross[["Sécurité classe (%)"]][3]
+sec_a_0 <- tab_cross[["Sécurité autres lieux (%)"]][1]
+sec_a_2 <- tab_cross[["Sécurité autres lieux (%)"]][3]
+
+knitr::kable(tab_cross, row.names = FALSE, booktabs = TRUE, align = c("l", "r", "r", "r"))
+```
+
+Le croisement de `SCHRISK` et `FEELSAFE` fait ressortir un paradoxe encore plus saisissant que celui observé avec `BULLIED`. Certes, l'exposition à des incidents graves produit un effet statistique net : entre les élèves n'ayant observé aucun fait et ceux qui en ont observé deux ou plus en quatre semaines, la part de sentiment d'insécurité triple en salle de classe (de `r round(100 - sec_c_0, 1)` % à `r round(100 - sec_c_2, 1)` %) et est multipliée par plus de deux dans les espaces communs (de `r round(100 - sec_a_0, 1)` % à `r round(100 - sec_a_2, 1)` %). Pourtant, en niveau absolu, le constat reste déroutant : **parmi les élèves témoins de deux faits graves ou plus en un seul mois, `r sec_c_2` % déclarent toujours se sentir en sécurité en classe et `r sec_a_2` % dans les couloirs, la cantine ou les toilettes**.
+
+Contrairement aux moqueries ou aux rumeurs de `BULLIED`, il ne s'agit plus ici de micro-violences relationnelles mais d'événements objectivement graves — bagarres avec blessé, menaces physiques, présence d'armes. Dès lors, comment expliquer que plus de quatre témoins sur cinq ne traduisent pas ces scènes en sentiment d'insécurité ? Une première explication est mécanique : dans un grand établissement, un incident isolé peut être observé par de nombreux élèves sans être perçu comme un danger permanent. Mais l'ampleur de cet écart ouvre surtout une **hypothèse psychologique et sociale forte** : celle d'un cloisonnement individuel résumé par la posture du *« tant que cela ne m'arrive pas à moi, je suis en sécurité »*.
+
+Face à un environnement scolaire traversé par des tensions ou des actes violents, cette mise à distance peut s'interpréter à la fois comme un **mécanisme d'autoprotection psychologique** — se convaincre que le danger reste extérieur à soi pour pouvoir continuer à fréquenter l'établissement sereinement — et comme le signe d'une **moindre solidarité ou empathie collective** envers les camarades exposés, comme si la violence subie par autrui ne remettait pas en cause la sécurité du lieu partagé. Là où, dans un cadre adulte, assister à une bagarre ou entendre des menaces dans son environnement quotidien suffirait à rompre le sentiment de sécurité, une large part des adolescents semblent dissocier le climat de leur établissement de leur propre sentiment de vulnérabilité.
+
+À l'issue de ce triptyque (`BULLIED`, `FEELSAFE`, `SCHRISK`), un enseignement méthodologique majeur s'impose pour la suite du projet : **les trois indicateurs ne sont pas interchangeables** et les mesures auto-déclarées de sécurité globale (`FEELSAFE`) tendent à amortir ou masquer une exposition pourtant bien réelle aux violences subies ou observées. Pour l'analyse bivariée et la modélisation, il conviendra donc de tester ces trois dimensions séparément — et d'envisager pour `SCHRISK` un indicateur discret en classes (*0 fait* / *1 fait* / *2 faits ou plus*) — afin de déterminer si un climat objectivement dégradé pèse sur les apprentissages y compris chez des élèves qui se disent subjectivement en sécurité.
