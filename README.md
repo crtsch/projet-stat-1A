@@ -1,26 +1,30 @@
 # Projet statistique 1A
 
-> Tout le code et tous les fichiers de notre projet statistique 1A
+> 📆 **Prochaine échéance :** `05/01` rendu de la note exploratoire
 
-### [Diagrammes (Kanban, matrice des risques...)](https://docs.google.com/spreadsheets/d/1uWEvRTFp64SxZNsQeqrXoVohqAIyOpAaxOj_P8xm1Vw/edit?usp=sharing)
+## Sujet
 
-### Remarques
+**Le bien-être des élèves à l'école est-il associé à leurs performances scolaires ?**
 
-Le fichier `import.R` contient le code de base pour importer la base RDS depuis le stockage S3 du SSPCloud dans RStudio
+## Liens rapides
 
-**À tester :** normalement, l'import depuis mon bucket S3 devrait aussi marcher sur vos instances Onyxia
+[Organisation du projet (tableur *GSheets*)](https://docs.google.com/spreadsheets/d/1uWEvRTFp64SxZNsQeqrXoVohqAIyOpAaxOj_P8xm1Vw/)
+- Carnet de bord
+- Kanban
+- Matrice des risques
 
-### Données ne concernant que la France
+[Comptes rendus des réunions](/gestion%20de%20projet/reunions/reunions.md)
 
-Les données ne concernant que la France ont été ajoutées au Github sous la forme d'un ficher parquet de 9mb. A voir si c'est trop grand et si on l'efface par la suite. En tout cas, pour l'instant, il peut être téléchargé si vous voulez jouer avec les données.
+[Dictionnaire des variables par thématique (fichier `.xlsx`)](/documentation/descriptions%20variables%20thematiques.xlsx)
 
-### Description des variables sans doublons
+[Rapport technique PISA 2022](/documentation/PISA%202022%20technical%20report.pdf)
 
-le fichier descriptions variables.xlsx contient pour chaque variable, son id et sa description (sans doublons). Cela nous permettra de mieux comprendre le jeu de données !
+[Charte](/gestion%20de%20projet/charte.md)
 
+## Liste des bases sur S3
 
-### Test import
+Toutes les bases hébergées sont importables dans `RStudio` à l'aide des scripts de [import.R](import.R)
 
-Test import S3 validé sur Onyxia (Romain)
-
-Test import et modification readme (Rachel)
+- **stu_qqq.rds** : données brutes
+- **pisa_fr.parquet** : données concernant la France uniquement
+- **pisa_fr_parquet_non_vide** : base ci-dessus à laquelle les variables sans aucune valeur non vide ont été enlevées *(concrètement exploitable)*
