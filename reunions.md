@@ -4,7 +4,7 @@
 
 ## Réunions passées
 
-**Jeudi 17 décembre:**
+**Jeudi 17 décembre:** 14h-17h
 Présentation de Fabrice Bloch :
 - définition des rôles
 - rédaction de la charte
