@@ -2,9 +2,7 @@
 
 > Tout le code et tous les fichiers de notre projet statistique 1A
 
-### Classement des sujets
-
-[https://docs.google.com/spreadsheets/d/1lo40ekEJy5BHazCqeMQixdDIi7LBffIlPt0gXnlVXjw/edit?usp=sharing](https://docs.google.com/spreadsheets/d/1lo40ekEJy5BHazCqeMQixdDIi7LBffIlPt0gXnlVXjw/edit?usp=sharing)
+### [Diagrammes (Kanban, matrice des risques...)](https://docs.google.com/spreadsheets/d/1uWEvRTFp64SxZNsQeqrXoVohqAIyOpAaxOj_P8xm1Vw/edit?usp=sharing)
 
 ### Remarques
 
