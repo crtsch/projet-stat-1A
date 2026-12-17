@@ -912,3 +912,184 @@ Contrairement aux moqueries ou aux rumeurs de `BULLIED`, il ne s'agit plus ici d
 Face à un environnement scolaire traversé par des tensions ou des actes violents, cette mise à distance peut s'interpréter à la fois comme un **mécanisme d'autoprotection psychologique** — se convaincre que le danger reste extérieur à soi pour pouvoir continuer à fréquenter l'établissement sereinement — et comme le signe d'une **moindre solidarité ou empathie collective** envers les camarades exposés, comme si la violence subie par autrui ne remettait pas en cause la sécurité du lieu partagé. Là où, dans un cadre adulte, assister à une bagarre ou entendre des menaces dans son environnement quotidien suffirait à rompre le sentiment de sécurité, une large part des adolescents semblent dissocier le climat de leur établissement de leur propre sentiment de vulnérabilité.
 
 À l'issue de ce triptyque (`BULLIED`, `FEELSAFE`, `SCHRISK`), un enseignement méthodologique majeur s'impose pour la suite du projet : **les trois indicateurs ne sont pas interchangeables** et les mesures auto-déclarées de sécurité globale (`FEELSAFE`) tendent à amortir ou masquer une exposition pourtant bien réelle aux violences subies ou observées. Pour l'analyse bivariée et la modélisation, il conviendra donc de tester ces trois dimensions séparément — et d'envisager pour `SCHRISK` un indicateur discret en classes (*0 fait* / *1 fait* / *2 faits ou plus*) — afin de déterminer si un climat objectivement dégradé pèse sur les apprentissages y compris chez des élèves qui se disent subjectivement en sécurité.
+
+
+\newpage
+
+## Bien-être émotionnel ressenti (EXPWB — module Well-Being)
+
+### Construction et lecture de l'indice
+
+La France fait partie des pays ayant administré le module optionnel *Well-Being* (`WBQ`) en PISA 2022. L'indice synthétique `EXPWB` (*Experienced Well-Being*, estimation WLE) mesure le **bien-être émotionnel vécu au cours de la journée précédente** à partir de **six questions binaires** du bloc `WB178` (**1 = Oui**, **2 = Non**) :
+
+- `WB178Q01HA` : sentiment d'avoir accompli quelque chose hier ;
+- `WB178Q02HA` : avoir été traité avec respect toute la journée ;
+- `WB178Q03HA` : avoir beaucoup souri ou ri ;
+- `WB178Q04HA` : avoir appris ou fait quelque chose d'intéressant ;
+- `WB178Q05HA` : avoir eu assez d'énergie pour faire ce qui était prévu ;
+- `WB178Q06HA` : satisfaction globale vis-à-vis de l'utilisation de son temps.
+
+Une septième question filtre, **`WB178Q07HA`** (*« La journée d'hier était-elle une journée typique ? »*), conditionne le calcul de l'indice : les élèves ayant déclaré que la veille n'était pas une journée ordinaire (`2 = Non`) sont exclus de `EXPWB` par l'OCDE. Centré autour de **0** (référence OCDE), l'indice croît avec le nombre de réponses positives, comme l'illustrent les cinq profils réels ci-dessous.
+
+```{r}
+#| echo: false
+#| tbl-cap: "Exemples de réponses individuelles aux items WB178 pour cinq niveaux de l'indice EXPWB"
+
+items_wb <- paste0("WB178Q0", 1:7, "HA")
+x_wb <- pisa_parquet$EXPWB
+cibles <- c(min(x_wb, na.rm = TRUE), -1, -0.27, 0.17, 1.0514)
+idx <- sapply(cibles, function(v) which.min(abs(x_wb - v)))
+
+exemples <- as.data.frame(pisa_parquet[idx, c("EXPWB", items_wb)])
+exemples$EXPWB <- round(exemples$EXPWB, 2)
+colnames(exemples) <- c("EXPWB", "Q01", "Q02", "Q03", "Q04", "Q05", "Q06", "Q07")
+
+knitr::kable(exemples, row.names = FALSE, booktabs = TRUE, align = "c")
+```
+
+*Lecture : 1 = Oui ; 2 = Non ; `NA` = item non renseigné. Q01 : accomplissement ; Q02 : respect ; Q03 : sourire/rire ; Q04 : apprentissage/intérêt ; Q05 : énergie ; Q06 : satisfaction du temps passé ; Q07 : journée typique (filtre).*
+
+\newpage
+
+### Analyse univariée de la distribution
+
+Sur les `r nrow(pisa_parquet)` élèves de la base France, la variable `EXPWB` compte `r sum(is.na(pisa_parquet$EXPWB))` valeurs manquantes, soit **`r round(mean(is.na(pisa_parquet$EXPWB)) * 100, 1)` %** de données manquantes (`r sum(!is.na(pisa_parquet$EXPWB))` observations exploitables) — un taux nettement supérieur aux indices du questionnaire principal, dont l'origine et l'impact sont diagnostiqués ci-après.
+
+```{r}
+#| echo: false
+#| tbl-cap: "Statistiques descriptives du bien-être émotionnel ressenti (EXPWB)"
+
+x <- pisa_parquet$EXPWB
+s <- summary(x)[1:6]
+tab <- t(as.numeric(s))
+colnames(tab) <- c("Min.", "Q1", "Médiane", "Moyenne", "Q3", "Max.")
+
+knitr::kable(tab, digits = 2, booktabs = TRUE)
+```
+
+```{r}
+#| echo: false
+#| fig-cap: "Distribution de l'indice EXPWB : histogramme (trait rouge : référence OCDE = 0) et boîte à moustaches"
+#| fig-width: 8
+#| fig-height: 3.3
+
+par(mfrow = c(1, 2))
+
+hist(
+  x,
+  breaks = 30,
+  col = "lightblue",
+  main = "Histogramme",
+  xlab = "Indice WLE (EXPWB)",
+  ylab = "Effectif"
+)
+abline(v = 0, col = "red", lty = 2, lwd = 2)
+
+boxplot(
+  x,
+  horizontal = TRUE,
+  col = "lightblue",
+  main = "Boîte à moustaches",
+  xlab = "Indice WLE (EXPWB)"
+)
+
+par(mfrow = c(1, 1))
+```
+
+- **Position et asymétrie** : la moyenne (`r round(s[4], 2)`) et la médiane (`r round(s[3], 2)`) se situent légèrement sous la référence OCDE de 0 (`r round(mean(x < 0, na.rm = TRUE) * 100, 1)` % des répondants obtiennent un score négatif). L'histogramme fait apparaître une structure discrète très crénelée — conséquence directe des six items binaires — dominée par un **effet plafond marqué** : `r sum(round(x, 4) == 1.0514, na.rm = TRUE)` élèves (`r round(mean(round(x, 4) == 1.0514, na.rm = TRUE) * 100, 1)` % des répondants) atteignent la valeur `+1,05` en répondant « Oui » aux six questions.
+- **Dispersion** : l'écart-type vaut `r round(sd(x, na.rm = TRUE), 2)` et la moitié centrale des répondants se concentre entre `r round(s[2], 2)` et `r round(s[5], 2)` (écart interquartile de `r round(IQR(x, na.rm = TRUE), 2)`).
+- **Valeurs extrêmes** : à gauche, une petite barre détachée autour du minimum (`r round(s[1], 2)`) rassemble les seuls points atypiques visibles sur le boxplot, correspondant aux élèves ayant répondu « Non » à tous les items renseignés ; ces observations sont conservées.
+
+*Champ : élèves de 15 ans scolarisés en France disposant d'un indice `EXPWB` (`r sum(!is.na(pisa_parquet$EXPWB))` observations sur `r nrow(pisa_parquet)`, soit `r round(mean(is.na(pisa_parquet$EXPWB)) * 100, 1)` % de NA). Source : OCDE, PISA 2022 (traitement de l'auteur, données non pondérées).*
+
+\newpage
+
+### Complément descriptif et diagnostic des valeurs manquantes
+
+L'examen séparé des six questions `WB178` éclaire les composantes du bien-être quotidien, tandis que la décomposition des valeurs manquantes révèle un biais de sélection majeur.
+
+```{r}
+#| echo: false
+#| tbl-cap: "Part de réponses positives (« Oui ») aux six questions de vécu quotidien (WB178)"
+
+items_wb6 <- paste0("WB178Q0", 1:6, "HA")
+lib_wb6 <- c(
+  "Sentiment d'avoir accompli quelque chose (Q01)",
+  "Traité avec respect toute la journée (Q02)",
+  "Beaucoup souri ou ri (Q03)",
+  "Appris ou fait quelque chose d'intéressant (Q04)",
+  "Assez d'énergie pour faire ce qui était prévu (Q05)",
+  "Satisfait de l'utilisation de son temps (Q06)"
+)
+
+pct_oui_wb <- round(sapply(pisa_parquet[items_wb6], function(v) mean(v == 1, na.rm = TRUE) * 100), 1)
+tab_wb6 <- data.frame(
+  "Dimension du vécu de la veille (WB178)" = lib_wb6,
+  "Réponses « Oui » (%)" = as.numeric(pct_oui_wb),
+  check.names = FALSE
+)
+tab_wb6 <- tab_wb6[order(-tab_wb6[["Réponses « Oui » (%)"]]), ]
+
+knitr::kable(tab_wb6, row.names = FALSE, booktabs = TRUE, align = c("l", "r"))
+```
+
+```{r}
+#| echo: false
+#| tbl-cap: "Diagnostic des valeurs manquantes d'EXPWB : effectifs et scores moyens PISA selon le statut de réponse"
+
+is_na_exp <- is.na(pisa_parquet$EXPWB)
+q07 <- pisa_parquet$WB178Q07HA
+
+statut_wb <- ifelse(
+  !is_na_exp,
+  "EXPWB renseigné (journée typique)",
+  ifelse(!is.na(q07) & q07 == 2,
+         "Exclu par filtre : journée non typique (Q07 = Non)",
+         "Véritable non-réponse au bloc WB178")
+)
+
+niveaux <- c(
+  "EXPWB renseigné (journée typique)",
+  "Exclu par filtre : journée non typique (Q07 = Non)",
+  "Véritable non-réponse au bloc WB178"
+)
+
+tab_diag_wb <- do.call(rbind, lapply(niveaux, function(niv) {
+  idx_g <- which(statut_wb == niv)
+  data.frame(
+    "Statut sur EXPWB" = niv,
+    "Effectif" = length(idx_g),
+    "Part (%)" = round(length(idx_g) / nrow(pisa_parquet) * 100, 1),
+    "Maths" = round(mean(pisa_parquet$PV10MATH[idx_g], na.rm = TRUE), 1),
+    "Écrit" = round(mean(pisa_parquet$PV10READ[idx_g], na.rm = TRUE), 1),
+    "Sciences" = round(mean(pisa_parquet$PV10SCIE[idx_g], na.rm = TRUE), 1),
+    check.names = FALSE
+  )
+}))
+
+ecart_math <- round(mean(pisa_parquet$PV10MATH[!is_na_exp], na.rm = TRUE) -
+                    mean(pisa_parquet$PV10MATH[is_na_exp], na.rm = TRUE), 1)
+ecart_read <- round(mean(pisa_parquet$PV10READ[!is_na_exp], na.rm = TRUE) -
+                    mean(pisa_parquet$PV10READ[is_na_exp], na.rm = TRUE), 1)
+ecart_scie <- round(mean(pisa_parquet$PV10SCIE[!is_na_exp], na.rm = TRUE) -
+                    mean(pisa_parquet$PV10SCIE[is_na_exp], na.rm = TRUE), 1)
+
+knitr::kable(tab_diag_wb, row.names = FALSE, booktabs = TRUE,
+             align = c("l", "r", "r", "r", "r", "r"))
+```
+
+Sur le fond, les réponses aux items `WB178` montrent un contraste marqué entre les dimensions relationnelles ou affectives — majoritairement positives (`r pct_oui_wb["WB178Q02HA"]` % déclarent avoir été traités avec respect et `r pct_oui_wb["WB178Q03HA"]` % avoir beaucoup souri ou ri) — et le sentiment d'accomplissement ou de stimulation intellectuelle, nettement plus en retrait (`r pct_oui_wb["WB178Q04HA"]` % estiment avoir appris ou fait quelque chose d'intéressant, et seulement `r pct_oui_wb["WB178Q01HA"]` % ont le sentiment d'avoir accompli quelque chose la veille).
+
+Sur le plan méthodologique, le second tableau impose une **vigilance particulière** pour la suite du projet. Les `r round(mean(is_na_exp) * 100, 1)` % de données manquantes d'`EXPWB` résultent à la fois du filtre sur les journées non typiques (`r tab_diag_wb[["Part (%)"]][2]` % de l'échantillon) et de véritables non-réponses en fin de passation (`r tab_diag_wb[["Part (%)"]][3]` %). Or ces valeurs manquantes ne sont **pas aléatoires** : globalement, les élèves renseignés sur `EXPWB` surpassent les non-renseignés de **`r ecart_math` points** en mathématiques, **`r ecart_read` points** en compréhension de l'écrit et **`r ecart_scie` points** en sciences. Utiliser `EXPWB` comme variable centrale dans un modèle sans précaution exposerait donc à un biais de sélection important ; il conviendra de l'exploiter en complément d'indicateurs mieux renseignés (tels que `BELONG`, `BULLIED`, `FEELSAFE`, `SCHRISK` ou la satisfaction globale de vie `ST016Q01NA`).
+
+*Champ : ensemble de l'échantillon France (`r nrow(pisa_parquet)` élèves) pour le diagnostic des valeurs manquantes ; environ `r sum(!is.na(pisa_parquet$WB178Q01HA))` répondants par item pour le bloc `WB178`. Source : OCDE, PISA 2022 (traitement de l'auteur, données non pondérées).*
+
+
+### Point de vigilance : ce que les réponses positives et les non-réponses peuvent masquer
+
+Au-delà des chiffres bruts, l'analyse d'`EXPWB` invite à conserver un **signal de vigilance méthodologique** qui fait directement écho aux paradoxes déjà relevés sur `BULLIED`, `FEELSAFE` et `SCHRISK`. Deux hypothèses interprétatives — qui ne peuvent être tranchées par la seule analyse univariée mais méritent d'être gardées à l'esprit pour la suite du projet — incitent à ne pas prendre au pied de la lettre des déclarations globalement rassurantes :
+
+- **Un possible biais d'habituation et de sélection positive** : la forte concentration d'élèves au plafond de l'indice (`+1,05`) et les taux élevés de réponses favorables peuvent en partie refléter un filtre psychologique involontaire. À l'instar de ce qui a été observé sur le sentiment de sécurité face aux moqueries ou aux violences observées dans l'établissement, des adolescents exposés à des tensions répétées peuvent finir par les intérioriser comme un aspect ordinaire de leur quotidien scolaire, les reléguer à l'arrière-plan et ne retenir spontanément que les aspects positifs de leur journée.
+- **L'hypothèse d'une non-réponse informative liée au mal-être lui-même** : le tableau précédent montre déjà que les non-répondants à `EXPWB` obtiennent des scores scolaires nettement plus faibles. On peut également se demander si la non-réponse — ou le fait de s'écarter du questionnaire sur ces questions intimes — ne traduit pas aussi, chez certains élèves, un malaise à verbaliser un vécu difficile, tandis que les élèves qui se sentent réellement bien répondraient plus volontiers et plus complètement. S'il se vérifiait, un tel mécanisme conduirait à surestimer le bien-être moyen sur la seule population des répondants.
+
+Ce double constat constitue un **voyant rouge utile pour les prochaines étapes de l'étude** : un score auto-déclaré élevé sur un indicateur global de bien-être ou de sécurité ne suffit pas à écarter l'existence d'un mal-être latent. Pour répondre finement à la problématique, il sera donc essentiel de ne pas s'appuyer sur une mesure unique, mais de croiser des indicateurs de natures différentes — ressenti global, fréquences factuelles d'exposition (`BULLIED`, `SCHRISK`), mais aussi variables plus ciblées sur le stress ou les émotions en situation scolaire précise — afin de capter les formes de souffrance qui restent peu visibles derrière des réponses générales favorables.
