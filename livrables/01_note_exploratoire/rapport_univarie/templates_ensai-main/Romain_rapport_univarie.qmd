@@ -1,0 +1,447 @@
+---
+title: ""
+format:
+  pdf:
+    documentclass: article
+    mainfont: "TeX Gyre Termes"
+    header-includes: |
+      \usepackage{enumitem}
+      \setlist[itemize]{label=$\bullet$, itemsep=2pt, topsep=3pt, parsep=0pt}
+      \usepackage{booktabs}
+lang: fr
+fontsize: 10pt
+papersize: a4
+geometry: top=1.5cm, bottom=1.5cm, left=2.2cm, right=2.2cm
+bibliography: references.bib
+link-citations: true
+# nocite: "@*"
+---
+
+\begin{titlepage}
+\raggedright
+
+\includegraphics{ressources/ensai_logo_2.png}\\
+
+\centering
+\vspace{0.5cm}
+{\LARGE\textsc{Projet Statistique 1A - Sujet 8. }}\\
+\vspace{0.5cm}
+{\large Élève 1A - Groupe 38.}
+
+\vspace{1.5cm}
+
+\rule{\textwidth}{0.5mm}\\
+\vspace{0.8cm}
+{\huge\bfseries Exploration univariée des données PISA 2022 (France)}\\
+\vspace{0.8cm}
+\rule{\textwidth}{0.5mm}\\
+
+\vspace{1.5cm}
+
+\begin{flushleft}
+\emph{Travail personnel :}\\
+Romain \\
+\end{flushleft}
+
+\begin{flushright}
+\emph{Responsable :}\\
+Moi-même \\
+\vspace{0.5cm}
+\emph{Encadrant(e) :}\\
+Mes collègues du groupe 38 \\
+\end{flushright}
+
+\vfill
+\begin{center}
+École nationale de la statistique et de l’analyse de l’information\\
+2026--2027
+\end{center}
+\end{titlepage}
+
+```{r}
+#| include: false
+
+library(aws.s3)
+library(arrow)
+
+BUCKET <- "cruetsch"
+FICHIER_RDS <- "diffusion/stu_qqq.rds"
+FICHIER_PARQUET <- "diffusion/pisa_fr_non_vides.parquet"
+
+# BASE PARQUET (filtre France)
+pisa_parquet <- s3read_using(
+  FUN = read_parquet,
+  object = FICHIER_PARQUET,
+  bucket = BUCKET,
+  opts = list("region" = "")
+)
+```
+
+\tableofcontents
+
+\vspace{0.8cm}
+
+## Note méthodologique : pourquoi dix valeurs plausibles (PV1 à PV10) ? {.unnumbered}
+
+Dans l'enquête PISA, le test complet étant trop long pour être administré intégralement à chaque élève, chacun ne répond qu'à un sous-ensemble de questions. Le « vrai » score exact d'un élève en mathématiques, en compréhension de l'écrit ou en culture scientifique n'est donc pas observé directement : un modèle statistique estime, pour chaque participant, une distribution de probabilité de son niveau. Afin de préserver la véritable dispersion des résultats à l'échelle de la population sans perte d'information, l'OCDE tire aléatoirement dix valeurs dans cette distribution individuelle — les dix *valeurs plausibles* (`PV1` à `PV10`). Chacune de ces dix variables constitue ainsi un instantané statistiquement fidèle et non biaisé de la répartition des scores en France, sans toutefois pouvoir être interprétée à l'échelle d'un élève pris isolément.
+
+Sur le plan méthodologique, deux approches valides existent. La méthode officielle de l'OCDE consiste à répéter chaque calcul ou modèle séparément sur chacune des dix valeurs plausibles, puis à faire la moyenne des dix résultats obtenus. En revanche, on doit absolument éviter de moyenner les dix colonnes par élève *avant* d'effectuer les calculs : cette opération tasserait artificiellement les scores autour de la moyenne et sous-estimerait la dispersion réelle (écart-type, quartiles, valeurs extrêmes). Par souci de simplicité dans ce travail personnel d'exploration univariée — et parce que les représentations graphiques reposent nécessairement sur une série unique —, je fais ici le choix de travailler sur une seule valeur plausible, statistiquement correcte et non biaisée : la dixième (`PV10MATH`, `PV10READ` et `PV10SCIE`). Je pourrai ensuite discuter avec mes collègues de l'opportunité de généraliser ces calculs aux dix valeurs plausibles lors de nos analyses collectives.
+
+\newpage
+
+# Performances scolaires : analyse comparée des trois disciplines (PV10)
+
+Les trois variables de performance retenues (`PV10MATH`, `PV10READ` et `PV10SCIE`) sont renseignées pour l'ensemble des `r nrow(pisa_parquet)` élèves de la base France (**0 % de valeurs manquantes**).
+
+```{r}
+#| echo: false
+#| tbl-cap: "Synthèse comparative des trois scores de performance PISA 2022 (France, N = 6 770, 0 NA)"
+
+vars_perf <- c("PV10MATH", "PV10READ", "PV10SCIE")
+noms_perf <- c("Maths (PV10MATH)", "Écrit (PV10READ)", "Sciences (PV10SCIE)")
+
+tab_perf <- do.call(rbind, lapply(seq_along(vars_perf), function(i) {
+  v <- pisa_parquet[[vars_perf[i]]]
+  s <- as.numeric(summary(v)[1:6])
+  data.frame(
+    "Discipline" = noms_perf[i],
+    "Min." = round(s[1], 1),
+    "Q1" = round(s[2], 1),
+    "Médiane" = round(s[3], 1),
+    "Moyenne" = round(s[4], 1),
+    "Q3" = round(s[5], 1),
+    "Max." = round(s[6], 1),
+    "Éc.-type" = round(sd(v), 1),
+    "IQR" = round(IQR(v), 1),
+    check.names = FALSE
+  )
+}))
+
+knitr::kable(tab_perf, row.names = FALSE, booktabs = TRUE,
+             align = c("l", rep("r", 8)))
+```
+
+```{r}
+#| echo: false
+#| fig-cap: "Distributions comparées des trois scores PISA (densités superposées et boîtes à moustaches)"
+#| fig-width: 8
+#| fig-height: 2.9
+
+d_math <- density(pisa_parquet$PV10MATH)
+d_read <- density(pisa_parquet$PV10READ)
+d_scie <- density(pisa_parquet$PV10SCIE)
+cols_p <- c("#1f77b4", "#d95f02", "#2ca02c")
+
+par(mfrow = c(1, 2), mar = c(3.8, 3.8, 2.2, 0.8), mgp = c(2.3, 0.7, 0))
+
+plot(d_math, col = cols_p[1], lwd = 2,
+     xlim = c(100, 850),
+     ylim = c(0, max(d_math$y, d_read$y, d_scie$y) * 1.08),
+     main = "Densités comparées", xlab = "Score PISA", ylab = "Densité")
+lines(d_read, col = cols_p[2], lwd = 2, lty = 2)
+lines(d_scie, col = cols_p[3], lwd = 2, lty = 3)
+legend("topright", legend = c("Maths", "Écrit", "Sciences"),
+       col = cols_p, lwd = 2, lty = 1:3, bty = "n", cex = 0.85)
+
+boxplot(
+  list(Sciences = pisa_parquet$PV10SCIE,
+       Écrit = pisa_parquet$PV10READ,
+       Maths = pisa_parquet$PV10MATH),
+  horizontal = TRUE,
+  col = rev(adjustcolor(cols_p, alpha.f = 0.45)),
+  las = 1,
+  main = "Boîtes à moustaches comparées",
+  xlab = "Score PISA"
+)
+
+par(mfrow = c(1, 1))
+```
+
+- **Profil commun propre** : les trois distributions sont unimodales, en cloche et sans aucune valeur manquante, avec une moyenne systématiquement inférieure de 2,5 à 5,0 points à la médiane (légère asymétrie vers les plus faibles scores).
+- **Niveau central** : la culture scientifique devance d'environ **13 à 15 points** les mathématiques et la compréhension de l'écrit (médiane à 485,7 contre 470,1 points).
+- **Dispersion** : à médiane strictement identique, les écarts entre élèves sont nettement plus marqués en compréhension de l'écrit (écart-type de 109,4 et étendue dépassant 700 points) et en sciences (105,3) qu'en mathématiques (94,0).
+- **Pour la suite** : ces trois variables expliquées sont directement exploitables sans nettoyage ; tester le lien avec le bien-être sur plusieurs disciplines permettra de vérifier si la plus forte hétérogénéité en écrit s'accompagne d'une sensibilité différente au vécu scolaire.
+
+*Champ : élèves de 15 ans scolarisés en France (`r nrow(pisa_parquet)` observations, 0 NA). Source : OCDE, PISA 2022 (traitement de l'auteur, données non pondérées).*
+
+\newpage
+
+# Bien-être et vécu scolaire
+
+Contrairement aux scores disciplinaires, les indicateurs de vécu scolaire et de bien-être de PISA 2022 reposent sur des **indices synthétiques WLE** (*Weighted Likelihood Estimate*) construits par l'OCDE, calibrés sur une **échelle relative centrée sur 0** (moyenne de référence OCDE, écart-type proche de 1) : la valeur 0 ne représente donc pas un avis « neutre », mais le profil moyen de l'OCDE.
+
+## Panorama comparé des cinq indices retenus
+
+Cinq indices complémentaires ont été explorés : quatre issus du questionnaire principal — sentiment d'appartenance (**`BELONG`**), harcèlement subi (**`BULLIED`**), sentiment de sécurité (**`FEELSAFE`**), faits graves observés dans l'établissement (**`SCHRISK`**) — et un issu du module optionnel *Well-Being* administré en France, le bien-être émotionnel de la veille (**`EXPWB`**).
+
+```{r}
+#| echo: false
+#| tbl-cap: "Synthèse univariée comparée des cinq indices WLE de bien-être et de vécu scolaire (France, N = 6 770)"
+
+vars_wb <- c("BELONG", "BULLIED", "FEELSAFE", "SCHRISK", "EXPWB")
+desc_wb <- c(
+  "BELONG (Appartenance)",
+  "BULLIED (Harcèlement subi)",
+  "FEELSAFE (Sécurité perçue)",
+  "SCHRISK (Faits graves vus)",
+  "EXPWB (Bien-être veille)"
+)
+
+tab_wb_all <- do.call(rbind, lapply(seq_along(vars_wb), function(i) {
+  v <- pisa_parquet[[vars_wb[i]]]
+  s <- as.numeric(summary(v)[1:6])
+  data.frame(
+    "Indice WLE" = desc_wb[i],
+    "NA (%)" = round(mean(is.na(v)) * 100, 1),
+    "Min." = round(s[1], 2),
+    "Q1" = round(s[2], 2),
+    "Méd." = round(s[3], 2),
+    "Moy." = round(s[4], 2),
+    "Q3" = round(s[5], 2),
+    "Max." = round(s[6], 2),
+    "Éc.-type" = round(sd(v, na.rm = TRUE), 2),
+    check.names = FALSE
+  )
+}))
+
+knitr::kable(tab_wb_all, row.names = FALSE, booktabs = TRUE,
+             align = c("l", rep("r", 8)))
+```
+
+```{r}
+#| echo: false
+#| fig-cap: "Distributions comparées des cinq indices WLE (trait rouge : référence OCDE = 0) et boîtes à moustaches"
+#| fig-width: 8
+#| fig-height: 4.1
+
+par(mfrow = c(2, 3), mar = c(3.0, 3.4, 2.0, 0.7), mgp = c(1.9, 0.6, 0))
+
+for (vname in vars_wb) {
+  v <- pisa_parquet[[vname]]
+  hist(v, breaks = 25, col = "lightblue", main = vname,
+       xlab = "Score WLE", ylab = "Effectif", cex.main = 0.95, cex.axis = 0.85)
+  abline(v = 0, col = "red", lty = 2, lwd = 1.5)
+}
+
+par(mar = c(3.0, 5.0, 2.0, 0.7))
+boxplot(
+  list(
+    EXPWB = pisa_parquet$EXPWB,
+    SCHRISK = pisa_parquet$SCHRISK,
+    FEELSAFE = pisa_parquet$FEELSAFE,
+    BULLIED = pisa_parquet$BULLIED,
+    BELONG = pisa_parquet$BELONG
+  ),
+  horizontal = TRUE,
+  las = 1,
+  col = "lightblue",
+  main = "Boxplots comparés",
+  xlab = "Score WLE",
+  cex.main = 0.95,
+  cex.axis = 0.8
+)
+abline(v = 0, col = "red", lty = 2, lwd = 1.5)
+
+par(mfrow = c(1, 1))
+```
+
+- **Des moyennes proches de 0 mais des formes très singulières** : si les cinq moyennes françaises gravitent près de 0 (de `-0,19` à `-0,04`), seul **`BELONG`** conserve une allure en cloche (`r round(mean(pisa_parquet$BELONG < 0, na.rm = TRUE) * 100, 1)` % sous la référence OCDE, effet plafond à droite et minorité en fort isolement sous $-2,2$). Les quatre autres indices sont marqués par des **effets plancher massifs** (`r round(mean(pisa_parquet$BULLIED == min(pisa_parquet$BULLIED, na.rm = TRUE), na.rm = TRUE) * 100, 1)` % au minimum pour `BULLIED` ; `r round(mean(pisa_parquet$SCHRISK == min(pisa_parquet$SCHRISK, na.rm = TRUE), na.rm = TRUE) * 100, 1)` % pour `SCHRISK`), une **structure bimodale plafonnée** (`FEELSAFE`, où deux valeurs concentrent `r round(sum(sort(table(pisa_parquet$FEELSAFE), decreasing = TRUE)[1:2]) / sum(!is.na(pisa_parquet$FEELSAFE)) * 100, 1)` % des réponses) ou une **discrétisation crénelée** (`EXPWB`, un quart des répondants au plafond `+1,05`).
+- **Des non-réponses maîtrisées sauf sur le module optionnel** : 4,3 % à 5,0 % de `NA` sur le questionnaire principal, contre **34,6 %** pour `EXPWB`, ce qui impose un diagnostic spécifique.
+
+*Champ : élèves de 15 ans scolarisés en France (4 427 à 6 478 répondants selon l'indice). Source : OCDE, PISA 2022 (données non pondérées).*
+
+\newpage
+
+## Ce que révèlent les questions brutes derrière les scores synthétiques
+
+```{r}
+#| include: false
+
+# Préparation des variables élémentaires pour BULLIED, FEELSAFE et SCHRISK
+items_bul <- c("ST038Q03NA", "ST038Q04NA", "ST038Q05NA", "ST038Q06NA",
+               "ST038Q07NA", "ST038Q08NA", "ST038Q09JA", "ST038Q10JA", "ST038Q11JA")
+max_acte <- apply(pisa_parquet[items_bul], 1, function(r) {
+  if (all(is.na(r))) NA else max(r, na.rm = TRUE)
+})
+harcele_rep <- max_acte >= 3
+pct_bul_rep <- round(sapply(pisa_parquet[items_bul], function(v) mean(v >= 3, na.rm = TRUE) * 100), 1)
+
+items_safe <- c("ST265Q01JA", "ST265Q02JA", "ST265Q03JA", "ST265Q04JA")
+insec_safe <- sapply(pisa_parquet[items_safe], function(v) round(mean(v[v %in% 1:4] >= 3) * 100, 1))
+
+items_risk <- c("ST266Q01JA", "ST266Q02JA", "ST266Q03JA", "ST266Q04JA", "ST266Q05JA")
+nb_faits <- apply(pisa_parquet[items_risk], 1, function(r) {
+  if (all(is.na(r))) NA else sum(r == 1, na.rm = TRUE)
+})
+```
+
+En raison de ces effets plancher et plafond, le retour aux items élémentaires permet de mesurer l'exposition concrète des élèves aux violences et à l'insécurité :
+
+- **Harcèlement subi sur 12 mois (`BULLIED` / 9 items `ST038`)** : **`r round(mean(max_acte == 1, na.rm = TRUE) * 100, 1)` %** des répondants ne déclarent aucun incident et **`r round(mean(max_acte == 2, na.rm = TRUE) * 100, 1)` %** uniquement des faits ponctuels. En revanche, **`r round(mean(harcele_rep, na.rm = TRUE) * 100, 1)` %** subissent au moins un acte **répété** (quelques fois par mois ou plus, dont **`r round(mean(max_acte == 4, na.rm = TRUE) * 100, 1)` %** chaque semaine), surtout des atteintes verbales/relationnelles — moqueries (`r pct_bul_rep["ST038Q04NA"]` %), mise à l'écart (`r pct_bul_rep["ST038Q03NA"]` %), rumeurs (`r pct_bul_rep["ST038Q08NA"]` %) — mais aussi **`r pct_bul_rep["ST038Q10JA"]` %** d'absences répétées par peur pour sa sécurité (menaces, coups, bagarres, vols ou racket répétés : `r min(pct_bul_rep)` % à `r pct_bul_rep["ST038Q05NA"]` %).
+- **Sécurité déclarée (`FEELSAFE` / 4 items `ST265`)** : entre 86 % et 94 % des élèves se disent en sécurité selon le contexte, avec un **gradient spatial marqué** — l'insécurité déclarée est plus de deux fois plus élevée sur les trajets (**`r insec_safe["ST265Q01JA"]` %** à l'aller, **`r insec_safe["ST265Q02JA"]` %** au retour) qu'en salle de classe (**`r insec_safe["ST265Q03JA"]` %**), les espaces communs occupant une position intermédiaire (**`r insec_safe["ST265Q04JA"]` %**).
+- **Faits graves observés sur 4 semaines (`SCHRISK` / 5 items `ST266`)** : si **`r round(mean(nb_faits == 0, na.rm = TRUE) * 100, 1)` %** des élèves n'ont rien observé, **`r round(mean(nb_faits >= 1, na.rm = TRUE) * 100, 1)` %** (plus d'un tiers) ont été témoins d'au moins un incident grave — dont **`r round(mean(nb_faits >= 2, na.rm = TRUE) * 100, 1)` %** qui cumulent **deux faits graves ou plus** en un seul mois (tableau ci-dessous).
+
+```{r}
+#| echo: false
+#| tbl-cap: "Situations à risque observées dans l'établissement au cours des quatre dernières semaines (ST266)"
+
+lib_risk <- c(
+  "Établissement vandalisé (Q01)",
+  "Bagarre avec blessé dans l'établissement (Q02)",
+  "Présence de bandes / gangs (Q03)",
+  "Menace d'un élève voulant en blesser un autre (Q04)",
+  "Élève vu portant un couteau ou une arme (Q05)"
+)
+
+pct_oui_risk <- round(sapply(pisa_parquet[items_risk], function(v) mean(v == 1, na.rm = TRUE) * 100), 1)
+tab_risk_items <- data.frame(
+  "Fait grave observé (4 dernières semaines)" = lib_risk,
+  "Réponses « Oui » (%)" = as.numeric(pct_oui_risk),
+  check.names = FALSE
+)
+tab_risk_items <- tab_risk_items[order(-tab_risk_items[["Réponses « Oui » (%)"]]), ]
+
+knitr::kable(tab_risk_items, row.names = FALSE, booktabs = TRUE, align = c("l", "r"))
+```
+
+*Champ : répondants aux blocs `ST038` (`r sum(!is.na(max_acte))`), `ST265` (~`r sum(!is.na(pisa_parquet$ST265Q01JA))`) et `ST266` (`r sum(!is.na(nb_faits))`). Source : OCDE, PISA 2022 (données non pondérées).*
+
+## Le cœur du paradoxe : banalisation des violences et sentiment de sécurité
+
+Pris séparément, ces indicateurs semblent cohérents. Leur confrontation révèle pourtant **deux contradictions majeures** qui prouvent que ces variables ne sont pas redondantes — et soulèvent une interrogation de fond sur l'habituation des adolescents à la violence.
+
+### Paradoxe 1 : sécurité perçue (`FEELSAFE`) et harcèlement répété (`BULLIED`)
+
+```{r}
+#| include: false
+
+sec_classe_harc <- round(mean(pisa_parquet$ST265Q03JA[which(harcele_rep)] <= 2, na.rm = TRUE) * 100, 1)
+sec_autres_harc <- round(mean(pisa_parquet$ST265Q04JA[which(harcele_rep)] <= 2, na.rm = TRUE) * 100, 1)
+insec_classe_harc <- round(100 - sec_classe_harc, 1)
+insec_autres_harc <- round(100 - sec_autres_harc, 1)
+```
+
+La confrontation de `FEELSAFE` et `BULLIED` fait apparaître un décalage notable : parmi les élèves exposés de façon répétée à au moins un acte du bloc `ST038` (au moins quelques fois par mois), **`r sec_classe_harc` %** déclarent néanmoins se sentir en sécurité en classe et **`r sec_autres_harc` %** dans les autres espaces de l'établissement. Certes, la part d'insécurité déclarée y est plus de deux fois supérieure à la moyenne (`r insec_classe_harc` % en classe et `r insec_autres_harc` % dans les espaces communs), mais plus de quatre élèves concernés sur cinq continuent de se dire en sécurité.
+
+Une première lecture tient à la nature différente des deux mesures : `FEELSAFE` renvoie spontanément à une **sécurité physique et spatiale**, alors que `BULLIED` capte majoritairement des atteintes **verbales et relationnelles** (moqueries, rumeurs, mise à l'écart). Toutefois, l'ampleur de cet écart ouvre une **hypothèse interprétative plus profonde** sur le seuil de tolérance des adolescents. Des comportements qui, dans le monde adulte et notamment en milieu professionnel, seraient clairement reconnus comme inacceptables et constitutifs d'une atteinte à la sécurité psychologique — voire d'un harcèlement — semblent ici en partie **banalisés ou intériorisés** comme une norme ordinaire de la vie scolaire entre pairs. Faute d'avoir toujours acquis les repères permettant de qualifier ces micro-violences relationnelles comme une véritable forme d'insécurité, une large part des élèves concernés peuvent ainsi s'en accommoder en apparence et se déclarer « en sécurité », alors même que ce climat peut peser silencieusement sur leur bien-être.
+
+Sur le plan statistique, ce constat revêt un double intérêt pour la suite : il confirme que `FEELSAFE` et `BULLIED` sont complémentaires et doivent être conservées séparément, et il invite à la prudence face aux indicateurs auto-déclarés — seul le croisement avec les performances scolaires permettra de tester si ces atteintes « normalisées » par les élèves s'accompagnent malgré tout d'un coût mesurable sur les résultats PISA.
+
+### Paradoxe 2 : sécurité perçue (`FEELSAFE`) et faits graves observés (`SCHRISK`)
+
+```{r}
+#| echo: false
+#| tbl-cap: "Sentiment de sécurité dans l'établissement selon le nombre de situations à risque observées en quatre semaines"
+
+conds <- list(
+  "Aucun fait observé (0)" = nb_faits == 0,
+  "1 fait observé" = nb_faits == 1,
+  "2 faits ou plus observés" = nb_faits >= 2
+)
+
+tab_cross <- do.call(rbind, lapply(names(conds), function(nom) {
+  idx_c <- which(conds[[nom]])
+  sec_c <- round(mean(pisa_parquet$ST265Q03JA[idx_c] <= 2, na.rm = TRUE) * 100, 1)
+  sec_a <- round(mean(pisa_parquet$ST265Q04JA[idx_c] <= 2, na.rm = TRUE) * 100, 1)
+  data.frame(
+    "Exposition (4 dernières semaines)" = nom,
+    "Effectif" = length(idx_c),
+    "Sécurité classe (%)" = sec_c,
+    "Sécurité autres lieux (%)" = sec_a,
+    check.names = FALSE
+  )
+}))
+
+sec_c_0 <- tab_cross[["Sécurité classe (%)"]][1]
+sec_c_2 <- tab_cross[["Sécurité classe (%)"]][3]
+sec_a_0 <- tab_cross[["Sécurité autres lieux (%)"]][1]
+sec_a_2 <- tab_cross[["Sécurité autres lieux (%)"]][3]
+
+knitr::kable(tab_cross, row.names = FALSE, booktabs = TRUE, align = c("l", "r", "r", "r"))
+```
+
+Le croisement de `SCHRISK` et `FEELSAFE` fait ressortir un paradoxe encore plus saisissant que celui observé avec `BULLIED`. Certes, l'exposition à des incidents graves produit un effet statistique net : entre les élèves n'ayant observé aucun fait et ceux qui en ont observé deux ou plus en quatre semaines, la part de sentiment d'insécurité triple en salle de classe (de `r round(100 - sec_c_0, 1)` % à `r round(100 - sec_c_2, 1)` %) et est multipliée par plus de deux dans les espaces communs (de `r round(100 - sec_a_0, 1)` % à `r round(100 - sec_a_2, 1)` %). Pourtant, en niveau absolu, le constat reste déroutant : **parmi les élèves témoins de deux faits graves ou plus en un seul mois, `r sec_c_2` % déclarent toujours se sentir en sécurité en classe et `r sec_a_2` % dans les couloirs, la cantine ou les toilettes**.
+
+Contrairement aux moqueries ou aux rumeurs de `BULLIED`, il ne s'agit plus ici de micro-violences relationnelles mais d'événements objectivement graves — bagarres avec blessé, menaces physiques, présence d'armes. Dès lors, comment expliquer que plus de quatre témoins sur cinq ne traduisent pas ces scènes en sentiment d'insécurité ? Une première explication est mécanique : dans un grand établissement, un incident isolé peut être observé par de nombreux élèves sans être perçu comme un danger permanent. Mais l'ampleur de cet écart ouvre surtout une **hypothèse psychologique et sociale forte** : celle d'un cloisonnement individuel résumé par la posture du *« tant que cela ne m'arrive pas à moi, je suis en sécurité »*.
+
+Face à un environnement scolaire traversé par des tensions ou des actes violents, cette mise à distance peut s'interpréter à la fois comme un **mécanisme d'autoprotection psychologique** — se convaincre que le danger reste extérieur à soi pour pouvoir continuer à fréquenter l'établissement sereinement — et comme le signe d'une **moindre solidarité ou empathie collective** envers les camarades exposés, comme si la violence subie par autrui ne remettait pas en cause la sécurité du lieu partagé. Là où, dans un cadre adulte, assister à une bagarre ou entendre des menaces dans son environnement quotidien suffirait à rompre le sentiment de sécurité, une large part des adolescents semblent dissocier le climat de leur établissement de leur propre sentiment de vulnérabilité.
+
+À l'issue de ce triptyque (`BULLIED`, `FEELSAFE`, `SCHRISK`), un enseignement méthodologique majeur s'impose : **les trois indicateurs ne sont pas interchangeables** et les mesures auto-déclarées de sécurité globale (`FEELSAFE`) tendent à amortir ou masquer une exposition pourtant bien réelle aux violences subies ou observées.
+
+## Bien-être émotionnel (`EXPWB`) : biais de sélection et point de vigilance
+
+```{r}
+#| include: false
+
+items_wb6 <- paste0("WB178Q0", 1:6, "HA")
+pct_oui_wb <- round(sapply(pisa_parquet[items_wb6], function(v) mean(v == 1, na.rm = TRUE) * 100), 1)
+```
+
+Construit dans le module optionnel *Well-Being* à partir de six questions binaires sur la veille (`WB178Q01HA`–`Q06HA`) et d'une question filtre (`WB178Q07HA` : *journée typique*), l'indice `EXPWB` oppose un vécu relationnel majoritairement positif (**`r pct_oui_wb["WB178Q02HA"]` %** traités avec respect, **`r pct_oui_wb["WB178Q03HA"]` %** ayant beaucoup souri ou ri, **`r pct_oui_wb["WB178Q06HA"]` %** satisfaits de leur temps, **`r pct_oui_wb["WB178Q05HA"]` %** ayant assez d'énergie) à un sentiment de stimulation et d'accomplissement nettement en retrait (**`r pct_oui_wb["WB178Q04HA"]` %** estiment avoir appris quelque chose d'intéressant et seulement **`r pct_oui_wb["WB178Q01HA"]` %** avoir accompli quelque chose).
+
+```{r}
+#| echo: false
+#| tbl-cap: "Diagnostic des 34,6 % de valeurs manquantes d'EXPWB : effectifs et scores moyens PISA selon le statut de réponse"
+
+is_na_exp <- is.na(pisa_parquet$EXPWB)
+q07 <- pisa_parquet$WB178Q07HA
+
+statut_wb <- ifelse(
+  !is_na_exp,
+  "EXPWB renseigné (journée typique)",
+  ifelse(!is.na(q07) & q07 == 2,
+         "Exclu par filtre (Q07 = Non)",
+         "Véritable non-réponse (WB178)")
+)
+
+niveaux <- c(
+  "EXPWB renseigné (journée typique)",
+  "Exclu par filtre (Q07 = Non)",
+  "Véritable non-réponse (WB178)"
+)
+
+tab_diag_wb <- do.call(rbind, lapply(niveaux, function(niv) {
+  idx_g <- which(statut_wb == niv)
+  data.frame(
+    "Statut sur EXPWB" = niv,
+    "Effectif" = length(idx_g),
+    "Part (%)" = round(length(idx_g) / nrow(pisa_parquet) * 100, 1),
+    "Maths" = round(mean(pisa_parquet$PV10MATH[idx_g], na.rm = TRUE), 1),
+    "Écrit" = round(mean(pisa_parquet$PV10READ[idx_g], na.rm = TRUE), 1),
+    "Sciences" = round(mean(pisa_parquet$PV10SCIE[idx_g], na.rm = TRUE), 1),
+    check.names = FALSE
+  )
+}))
+
+chute_m <- round(tab_diag_wb$Maths[1] - tab_diag_wb$Maths[3], 1)
+chute_r <- round(tab_diag_wb$Écrit[1] - tab_diag_wb$Écrit[3], 1)
+chute_s <- round(tab_diag_wb$Sciences[1] - tab_diag_wb$Sciences[3], 1)
+
+knitr::kable(tab_diag_wb, row.names = FALSE, booktabs = TRUE,
+             align = c("l", "r", "r", "r", "r", "r"))
+```
+
+Sur le plan méthodologique, la décomposition des **`r round(mean(is_na_exp) * 100, 1)` %** de valeurs manquantes révèle un **biais de sélection majeur** : si les élèves exclus par le filtre de journée non typique (`r tab_diag_wb[["Part (%)"]][2]` %) obtiennent des résultats très proches des répondants, les **`r tab_diag_wb$Effectif[3]` véritables non-répondants (`r tab_diag_wb[["Part (%)"]][3]` %)** accusent un effondrement de **`r chute_m` points** en mathématiques, **`r chute_r` points** en compréhension de l'écrit et **`r chute_s` points** en sciences. Utiliser `EXPWB` comme variable centrale sans précaution écarterait ainsi les profils scolairement les plus fragiles.
+
+### Point de vigilance : ce que les réponses positives et les non-réponses peuvent masquer
+
+Au-delà des chiffres bruts, l'analyse d'`EXPWB` invite à conserver un **signal de vigilance méthodologique** qui fait directement écho aux paradoxes déjà relevés sur `BULLIED`, `FEELSAFE` et `SCHRISK`. Deux hypothèses interprétatives — qui ne peuvent être tranchées par la seule analyse univariée mais méritent d'être gardées à l'esprit pour la suite du projet — incitent à ne pas prendre au pied de la lettre des déclarations globalement rassurantes :
+
+- **Un possible biais d'habituation et de sélection positive** : la forte concentration d'élèves au plafond de l'indice (`+1,05`) et les taux élevés de réponses favorables peuvent en partie refléter un filtre psychologique involontaire. À l'instar de ce qui a été observé sur le sentiment de sécurité face aux moqueries ou aux violences observées dans l'établissement, des adolescents exposés à des tensions répétées peuvent finir par les intérioriser comme un aspect ordinaire de leur quotidien scolaire, les reléguer à l'arrière-plan et ne retenir spontanément que les aspects positifs de leur journée.
+- **L'hypothèse d'une non-réponse informative liée au mal-être lui-même** : le tableau précédent montre déjà que les non-répondants à `EXPWB` obtiennent des scores scolaires nettement plus faibles. On peut également se demander si la non-réponse — ou le fait de s'écarter du questionnaire sur ces questions intimes — ne traduit pas aussi, chez certains élèves, un malaise à verbaliser un vécu difficile, tandis que les élèves qui se sentent réellement bien répondraient plus volontiers et plus complètement. S'il se vérifiait, un tel mécanisme conduirait à surestimer le bien-être moyen sur la seule population des répondants.
+
+Ce double constat constitue un **voyant rouge utile pour les prochaines étapes de l'étude** : un score auto-déclaré élevé sur un indicateur global de bien-être ou de sécurité ne suffit pas à écarter l'existence d'un mal-être latent. Pour répondre finement à la problématique, il sera donc essentiel de ne pas s'appuyer sur une mesure unique, mais de croiser des indicateurs de natures différentes — ressenti global, fréquences factuelles d'exposition (`BULLIED`, `SCHRISK`), mais aussi variables plus ciblées sur le stress ou les émotions en situation scolaire précise — afin de capter les formes de souffrance qui restent peu visibles derrière des réponses générales favorables.
+
+## Synthèse transversale pour le groupe 38 : non-redondance et pistes bivariées
+
+L'exploration de ces cinq variables montre qu'elles capturent des dimensions distinctes — et parfois contradictoires — du vécu scolaire.
+
+| Indice | Dimension réellement captée | Limite / Angle mort majeur | Exploitation recommandée (bivarié / modèles) |
+| :--- | :--- | :--- | :--- |
+| **`BELONG`** *(5,0 % NA)* | Intégration sociale et sentiment d'être à sa place | Effet plafond à droite ; majorité (57,9 %) sous la référence OCDE | Utilisable en continu ; surveiller la queue gauche (élèves isolés $< -2,2$) |
+| **`BULLIED`** *(4,6 % NA)* | Violences subies sur 12 mois (surtout verbales/relationnelles) | Effet plancher massif (40,1 %) ; mêle moqueries isolées et harcèlement répété | Doubler l'indice continu par 3 classes (*jamais* / *occasionnel* / *répété* : 26,8 %) |
+| **`FEELSAFE`** *(4,3 % NA)* | Sécurité physique et spatiale perçue (trajets vs école) | Fortement bimodal et plafonné ; amortit l'exposition réelle aux violences | Compléter par un indicateur binaire (*insécurité sur au moins un lieu*) |
+| **`SCHRISK`** *(4,7 % NA)* | Faits graves observés objectivement dans l'école (4 semaines) | Effet plancher très fort (64,7 %) ; témoin ne signifie pas victime directe | Recoder en classes discrètes (*0 fait* / *1 fait* / *2 faits ou plus* : 17,4 %) |
+| **`EXPWB`** *(34,6 % NA)* | Vécu émotionnel de la veille (module optionnel *Well-Being*) | Fort biais de sélection sur les vrais non-répondants (-73 à -93 pts PISA) | Variable d'appoint uniquement ; à ne pas utiliser comme prédicteur central seul |
+
+**En conclusion pour nos prochaines étapes collectives** : aucune de ces variables ne doit être écartée pour redondance, car un élève qui se dit « en sécurité » ou « bien » dans sa journée peut simultanément subir des brimades répétées ou évoluer dans un établissement marqué par des incidents graves. Pour la phase bivariée face aux trois scores `PV10`, l'enjeu sera double : tester si ces expositions « normalisées » par les élèves pèsent malgré tout sur leurs performances scolaires, et compléter ce socle par des indicateurs encore peu explorés mais très propres — notamment les relations élèves–enseignants (`RELATST`, 4,5 % de `NA`), la satisfaction globale de vie (`ST016Q01NA`, 2,9 % de `NA`) ou l'anxiété scolaire (`ANXMAT`).
