@@ -8,4 +8,4 @@
 
 ## Réunions à venir
 
-**Première semaine de janvier ? :** A définir
+**[\[CR\]](27-01-07.md) Jeudi 7 janvier** 9h45-10h45
