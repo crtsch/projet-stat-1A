@@ -1,0 +1,71 @@
+---
+format:
+  typst:
+    papersize: a4
+    margin:
+      x: 1.5cm
+      y: 2.0cm
+    section-numbering: 1.1.a
+    #mainfont: "Libertinus Serif"
+    fontsize: 11pt
+execute:
+  message: false
+  echo: false
+  warning: false  
+bibliography: bib.bib
+csl: custom.csl
+---
+
+```{=typst}
+#import "model.typ": project_template
+
+#show: body => project_template(
+  title: [Le bien-être des élèves à l’école est-il \ associé à leurs performances scolaires ?],
+  subtitle: [Note exploratoire],
+  team: [Groupe 38],
+  authors: ([Rachel AIME], [Romain HERBILLON], [Clovis LAURENDEAU], [Corentin RUETSCH]),
+  tutor: [Nadège JUILLARD],
+  project: [Projet Statistique de 1ère année - Année 2026-2027],
+  body
+)
+```
+
+## Introduction
+
+La santé mentale est *Grande cause nationale* depuis 2025, avec un accent mis sur le bien-être des élèves [@canope]. Ainsi, différentes initiatives sont menées par le ministère de l'éducation nationale afin de faire de l'école un cadre bienveillant et sécurisant : EVARS (lutte contre les violences sexistes et sexuelles), pHARe et NAH (lutte contre le harcèlement scolaire), modules d'éducation à  la vie numérique...
+
+Au-delà de l'impact positif de ces actions sur le bien-être des élèves, nous pouvons nous demander dans quelle mesure ce dernier joue un rôle dans la réussite scolaire.
+
+
+## Étude bibliographique
+
+### *La santé mentale et le bien-être des collégiens et lycéens en France hexagonale*, Santé Publique France [@spf]
+
+Pour commencer, il semble pertinent de faire un état des lieux de la santé mentale et du bien-être des jeunes français.
+
+L'enquête EnCLASS (2024) consiste en un questionnaire autoadministré par un échantillon aléatoire de collégiens et de lycéens d'établissements publics et privés sous contrat. Ce dernier étudie différents aspects du bien-être des jeunes, parmi lesquels le bien-être mental, les plaintes psychologiques ou encore les symptômes de nature dépressive.
+
+Parmi les conclusions de cette étude, un paradoxe apparaît : bien que 70% des collégiens et 63% des lycéens déclarent avoir un bon niveau de bien-être mental et que près de 80% des élèves perçoivent leur santé comme bonne ou excellente, 45% d'entre eux rapportent des plaintes psychologiques telles que la nervosité, l'irritabilité ou la déprime, 58% des lycéens disent ne pas avoir d'énergie et près de 20% de ces derniers déclarent avoir déjà eu des pensées suicidaires (parmi lesquels 3/4 ont déjà fait une tentative de suicide).
+
+Il apparaît alors que la santé mentale est un enjeu majeur chez les élèves français.
+
+En parallèle, les résultats peu satisfaisants de la France aux classements PISA de 2022 et 2025 motivent l'étude que nous allons faire du lien entre bien-être à l'école et performances scolaires.
+
+
+### *Bien-être perçu, performances scolaires et qualité de vie des enfants à l’école et au collège : étude longitudinale*, Enfance [@enfance]
+
+Cette première étude menée sur 253 élèves de primaire et 354 collégiens suivis pendant 2 années scolaires établit une corrélation significative entre bien-être à l'école et résultats scolaires en distinguant trois profils de bien-être :
+
+- Élèves satisfaits et sereins (SS) : 44% des élèves au bien-être élevé, sur-représentation des établissements privés
+
+- Élèves peu satisfaits mais sereins (PSS) : 32% des élèves aux scores faibles sur le bien-être social (ex : relations avec les pairs), sur-représentation du public
+
+- Élèves peu satisfaits et inquiets (PSI) : 24% des élèves aux scores faibles partout, dont un mauvais rapport aux évaluations et un sentiment d'insécurité, sur-représentation des établissements de ZEP[^1]
+
+[^1]: Zone d'Éducation Prioritaire
+
+L'étude indique que les résultats scolaires des élèves PSI sont très en dessous de ceux des élèves PSS et SS, mais également que la satisfaction scolaire des élèves PSS est très inférieure à celle des élèves PSI, ce qui paraît contre-intuitif : cela signifie qu'il n'existe pas ici de corrélation entre notes et satisfaction scolaire.
+
+Par ailleurs, les élèves ont également été interrogés sur leur satisfaction de vie globale, dont le lien avec les résultats scolaires fait débat au sein de la communauté scientifique : alors que des études montrent qu'il n'existe pas de corrélation entre bien-être perçu et résutlats scolaires [@huebner], d'autres études prouvent le contraire [@fenouillet].
+
+En outre, l'étude montre que l'influence des résultats sur le bien-être diffère selon la matière. Ainsi, le rapport aux évaluations est lié aux performances en mathématiques mais pas en français.
