@@ -256,4 +256,12 @@
 
 - Notes d'anglais, maths, sciences, religion, art-pla et design récupérées à la fin de leur première (? -> "second year of high school")
 
-- 
+
+
+# Articles supplémentaires
+
+https://www.mdpi.com/1660-4601/7/2/509
+https://www.proquest.com/openview/c38822a82c608b4032fcc534258508d5/1
+https://journals.co.za/doi/abs/10.15700/saje.v45ns2a2490
+https://www.researchgate.net/profile/Julia-Hill-3/publication/364724214_A_PRELIMINARY_STUDY_EXPLORING_THE_MATHEMATICAL_WELLBEING_OF_GRADE_3_TO_8_STUDENTS_IN_NEW_ZEALAND/links/635874078d4484154a36c635/A-PRELIMINARY-STUDY-EXPLORING-THE-MATHEMATICAL-WELLBEING-OF-GRADE-3-TO-8-STUDENTS-IN-NEW-ZEALAND.pdf
+https://www.emerald.com/books/edited-volume/18038/chapter-abstract/100514074/Health-and-Well-Being-in-the-Middle-GradesAn?redirectedFrom=fulltext
