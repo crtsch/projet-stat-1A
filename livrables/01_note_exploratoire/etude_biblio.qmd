@@ -69,3 +69,26 @@ L'étude indique que les résultats scolaires des élèves PSI sont très en des
 Par ailleurs, les élèves ont également été interrogés sur leur satisfaction de vie globale, dont le lien avec les résultats scolaires fait débat au sein de la communauté scientifique : alors que des études montrent qu'il n'existe pas de corrélation entre bien-être perçu et résutlats scolaires [@huebner], d'autres études prouvent le contraire [@fenouillet].
 
 En outre, l'étude montre que l'influence des résultats sur le bien-être diffère selon la matière. Ainsi, le rapport aux évaluations est lié aux performances en mathématiques mais pas en français.
+
+
+### Is the Health and Wellbeing of University Students Associated with their Academic Performance? [@elansari]
+
+Cette seconde étude a été réalisée en 2008-2009 au sein d'une université britannique, mais les conclusions qu'elle présente sont assez générales pour pouvoir être transposées au cas de la France.
+
+Elle s'est intéressée à l'association entre le ressenti des étudiants à leur santé, leurs comportements liés à la santé, leur expérience scolaire et leur réussite scolaire, mesurée au travers de leurs notes, la perception de leur performance et l'importance qu'ils portent aux bonnes notes.
+
+Deux sondages simultanés sont ainsi menés, l'un général sur la santé et l'autre sur la satisfaction des étudiants vis-à-vis de leurs cours et de leurs façons d'apprendre. Les réponses de chaque étudiant ont ensuite été reliées à leurs notes.
+
+L'étude conclut à des relations réciproques entre santé, comportements de santé (sport, alcoolisme, drogues, etc.) et résussite scolaire. En particulier, la santé semble être un facteur de réussite : promouvoir la santé à l'université permettrait de promouvoir l'apprentissage, et d'empêcher les étudiants de tomber dans le cercle vicieux entre faibles résultats, comportements à risques et problèmes mentaux et émotionnels.
+
+La réussite scolaire a été étudiée au travers de trois dimensions : interne (importance portée aux bonnes notes), comparative (performances comparées aux camarades) et objective (notes réelles). Cette dernière a été étudiée avec les réponses aux questionnaires via une ACP, de laquelle 4 axes ont été retenus :
+
+- Un premier traduisant la qualité des enseignements et du contenu des cours
+
+- Un deuxième relatif aux aspects pratiques des cours et à la quantité de travail
+
+- Un troisième dénotant l'intérêt portée par les étudiants envers la matière avant le début du cours
+
+- Un quatrième sur la durée des cours magistraux et l'importance académique du cours
+
+Il apparaît alors que tous les indicateurs étudiés sont liés aux notes réelles, démontrant ainsi le lien entre santé mentale/physique et réussite scolaire.

@@ -228,6 +228,65 @@
 > - Plaintes psychologies croissantes de 2010 à 2022, baisse/stagnation entre 2022 et 2024 *(page 17)*
 
 
+## [Is the Health and Wellbeing of University Students Associated with their Academic Performance?](https://www.mdpi.com/1660-4601/7/2/509)
+
+#### Abstract
+
+> - Étude de l'association entre sensibilisation à la santé, comportements liés à la santé, ressenti subjectif de la saté et satisfaction des étudiants avec leur expérience scolaire, et trois mesures de la réussite scolaire (notes réelles, perception de la performance et importance d'avoir des bonnes notes)
+
+> - Deux sondages simultanés parmi les étudiants d'une université anglaise en 2008-2009 : un général sur la santé et un sur la satisfaction des étudiants vàv de leurs cours et façons d'apprendre, liés à leurs notes via db de l'université
+
+- En moyenne, les étudiants ont une satisfaction moyenne à haute vàv de leurs expériences éducatives
+
+- Régression multivariés : la satisfaction éducative n'est associée avec aucun des 3 indicateurs de réussite scolaire
+
+- Santé, comportements de santé, plaintes de santé et paramètres financiers liés à quelques uns mais pas les 3 indicateurs de réussite scolaire
+
+> - Relations réciproques entre santé, comportements de santé et réussite scolaire
+
+
+### Introduction
+
+> - La santé est facteur de réussite : promouvoir la santé = promouvoir l'apprentissage
+
+> - Cercle vicieux : faibles résultats => comportements à risques et problèmes mentaux/émotionnels => faibles résultats ...
+
+- Le sport semble associé à la réussite scolaire
+
+- La satisfaction éducative est rarement utilisée comme prédicteur des notes (réussite => bien-être ?)
+
+- La réussite est souvent mesurée objectivement (notes), mais peu subjectivement (ressenti des étudiants)
+
+> - 3 dimensions de réussite : interne (importance des bonnes notes), comparative (performances comparées aux camarades) et objective (notes réelles)
+
+### Méthodologie / analyse statistique
+
+> - ACP réalisée pour fusionner certaines questions en un axe -> 4 axes conservés :
+
+  >> - qualité des enseignements et du contenu du module
+  
+  >> - aspects pratiques et quantité de travail
+  
+  >> - intérêt envers la matière avant le cours
+  
+  >> - durée des CM et importance du module
+  
+### Résultats
+
+- 1/5 des étudiants ont des troubles du sommeil / insomnies
+
+- Les femmes sont un peu plus attentives à leur santé que les hommes
+
+- Binge drinking et insomnies ont une corrélation négative avec les 3 mesures de réussite
+
+- La santé générale est positivement corrélée à la performance vàv des camarades
+
+- La sensibilisation à la santé est positivement corrélée à l'importance des notes
+
+> - Tous les indicateurs sauf perf vàv des camarades sont liés aux notes réelles
+
+
+
 ## [The impact of hope, self-esteem, and attributional style on adolescents’ school grades and emotional well-being: A longitudinal study](https://josephciarrochi.com/downloads/2007%20-%20The%20impact%20of%20hope%20self-esteem%20and%20attributional%20style%20on%20adolescents%20school%20grades%20and%20emotional%20well-being%20A.pdf)
 
 - Étude sur 784 étudiants (382H + 394F + 8[?]) *(abstract)*
@@ -260,7 +319,6 @@
 
 # Articles supplémentaires
 
-https://www.mdpi.com/1660-4601/7/2/509
 https://www.proquest.com/openview/c38822a82c608b4032fcc534258508d5/1
 https://journals.co.za/doi/abs/10.15700/saje.v45ns2a2490
 https://www.researchgate.net/profile/Julia-Hill-3/publication/364724214_A_PRELIMINARY_STUDY_EXPLORING_THE_MATHEMATICAL_WELLBEING_OF_GRADE_3_TO_8_STUDENTS_IN_NEW_ZEALAND/links/635874078d4484154a36c635/A-PRELIMINARY-STUDY-EXPLORING-THE-MATHEMATICAL-WELLBEING-OF-GRADE-3-TO-8-STUDENTS-IN-NEW-ZEALAND.pdf
